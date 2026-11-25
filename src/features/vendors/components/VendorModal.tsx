@@ -49,11 +49,11 @@ export function VendorModal({ vendor, onClose, onSave }: VendorModalProps) {
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">Basic Information</h3>
+          <h3 className="text-sm font-medium text-fg mb-4">Basic information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <Input
-                label="Vendor Name"
+                label="Vendor name"
                 value={formData.name}
                 onChange={(e) => updateField('name', e.target.value)}
                 placeholder="Tech Solutions Pvt Ltd"
@@ -86,7 +86,7 @@ export function VendorModal({ vendor, onClose, onSave }: VendorModalProps) {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">Address</h3>
+          <h3 className="text-sm font-medium text-fg mb-4">Address</h3>
           <Input
             label="Address"
             value={formData.address}
@@ -96,40 +96,40 @@ export function VendorModal({ vendor, onClose, onSave }: VendorModalProps) {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">Additional Details</h3>
+          <h3 className="text-sm font-medium text-fg mb-4">Additional details</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
-              label="Payment Terms (days)"
+              label="Payment terms (days)"
               type="number"
               value={String(formData.default_payment_terms_days)}
               onChange={(e) => updateField('default_payment_terms_days', parseInt(e.target.value) || 0)}
               placeholder="30"
             />
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-gray-700">Status</label>
+              <label className="block text-sm font-medium text-fg-2">Status</label>
               <select
                 value={formData.is_active ? 'active' : 'inactive'}
                 onChange={(e) => updateField('is_active', e.target.value === 'active')}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#3b82f6] focus:outline-none focus:ring-1 focus:ring-[#3b82f6]"
+                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
               </select>
             </div>
             <div className="md:col-span-2 space-y-1">
-              <label className="block text-sm font-medium text-gray-700">Notes</label>
+              <label className="block text-sm font-medium text-fg-2">Notes</label>
               <textarea
                 value={formData.notes}
                 onChange={(e) => updateField('notes', e.target.value)}
-                placeholder="Additional notes about this vendor..."
+                placeholder="Notes about this vendor"
                 rows={3}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#3b82f6] focus:outline-none focus:ring-1 focus:ring-[#3b82f6]"
+                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-3 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
               />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#e5e7eb]">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>

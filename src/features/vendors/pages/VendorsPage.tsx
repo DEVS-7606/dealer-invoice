@@ -107,25 +107,25 @@ export default function VendorsPage() {
               setShowAddModal(true);
             }}
           >
-            Add Vendor
+            Add vendor
           </Button>
         }
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <Card className="p-4">
-          <div className="text-xs text-gray-500 mb-1">Total Vendors</div>
-          <div className="text-xl font-bold text-[#1f2937]">
+          <div className="text-xs text-fg-3 mb-1">Total vendors</div>
+          <div className="text-xl font-medium text-fg">
             {vendors.length}
           </div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-gray-500 mb-1">Active Vendors</div>
-          <div className="text-xl font-bold text-[#10b981]">{activeCount}</div>
+          <div className="text-xs text-fg-3 mb-1">Active vendors</div>
+          <div className="text-xl font-medium text-st-paid">{activeCount}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-gray-500 mb-1">Inactive Vendors</div>
-          <div className="text-xl font-bold text-gray-500">
+          <div className="text-xs text-fg-3 mb-1">Inactive vendors</div>
+          <div className="text-xl font-medium text-fg-3">
             {vendors.length - activeCount}
           </div>
         </Card>
@@ -137,7 +137,7 @@ export default function VendorsPage() {
             <SearchInput
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search by name, email, or GSTIN..."
+              placeholder="Search by name, email or GSTIN"
             />
           </div>
           <div className="w-full md:w-48">
@@ -148,10 +148,10 @@ export default function VendorsPage() {
               }
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="All Status" />
+                <SelectValue placeholder="All status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">All status</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="inactive">Inactive</SelectItem>
               </SelectContent>
@@ -175,11 +175,11 @@ export default function VendorsPage() {
           filteredVendors.map((vendor) => (
             <Card
               key={vendor.id}
-              className="p-6 hover:shadow-md transition-shadow"
+              className="p-6 hover:shadow-float transition-shadow"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-semibold text-[#1f2937] mb-1 truncate">
+                  <h3 className="text-lg font-medium text-fg mb-1 truncate">
                     {vendor.name}
                   </h3>
                   <Badge variant={vendor.is_active ? "success" : "neutral"}>
@@ -189,13 +189,13 @@ export default function VendorsPage() {
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => handleEdit(vendor)}
-                    className="p-2 text-gray-400 hover:text-[#3b82f6] hover:bg-[#3b82f6]/5 rounded-lg transition-colors"
+                    className="p-2 text-fg-3 hover:text-brand hover:bg-brand/5 rounded-lg transition-colors"
                   >
                     <Edit size={16} />
                   </button>
                   <button
                     onClick={() => handleDelete(vendor.id)}
-                    className="p-2 text-gray-400 hover:text-[#ef4444] hover:bg-[#ef4444]/5 rounded-lg transition-colors"
+                    className="p-2 text-fg-3 hover:text-st-overdue hover:bg-st-overdue/5 rounded-lg transition-colors"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -204,29 +204,29 @@ export default function VendorsPage() {
 
               <div className="space-y-2 mb-4">
                 {vendor.email && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Mail size={14} className="text-gray-400 shrink-0" />
+                  <div className="flex items-center gap-2 text-sm text-fg-2">
+                    <Mail size={14} className="text-fg-3 shrink-0" />
                     <span className="truncate">{vendor.email}</span>
                   </div>
                 )}
                 {vendor.phone && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Phone size={14} className="text-gray-400 shrink-0" />
+                  <div className="flex items-center gap-2 text-sm text-fg-2">
+                    <Phone size={14} className="text-fg-3 shrink-0" />
                     <span>{vendor.phone}</span>
                   </div>
                 )}
                 {vendor.address && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <MapPin size={14} className="text-gray-400 shrink-0" />
+                  <div className="flex items-center gap-2 text-sm text-fg-2">
+                    <MapPin size={14} className="text-fg-3 shrink-0" />
                     <span className="truncate">{vendor.address}</span>
                   </div>
                 )}
               </div>
 
               {vendor.gstin && (
-                <div className="pt-3 border-t border-[#e5e7eb]">
-                  <div className="text-xs text-gray-500 mb-1">GSTIN</div>
-                  <div className="text-xs font-mono text-gray-700">
+                <div className="pt-3 border-t border-line">
+                  <div className="text-xs text-fg-3 mb-1">GSTIN</div>
+                  <div className="text-xs font-mono text-fg-2">
                     {vendor.gstin}
                   </div>
                 </div>
@@ -234,7 +234,7 @@ export default function VendorsPage() {
 
               {vendor.default_payment_terms_days != null && (
                 <div className="mt-2">
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-fg-3">
                     Payment Terms: {vendor.default_payment_terms_days} days
                   </div>
                 </div>

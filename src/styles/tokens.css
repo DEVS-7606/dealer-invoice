@@ -1,0 +1,65 @@
+/*
+ * Dealers Invoice design tokens.
+ * Direction: exact, calm, ledger-like. Graphite neutrals, one blue accent.
+ * Surfaces stay neutral; the accent marks the primary action and links only.
+ */
+@theme {
+  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Light ramp (graphite) */
+  --color-page: #fafafa;
+  --color-surface: #ffffff;
+  --color-raised: #f4f4f5;
+  --color-line: rgb(23 23 23 / 0.08);
+  --color-line-strong: rgb(23 23 23 / 0.16);
+  --color-fg: #171717;
+  --color-fg-2: #525252;
+  --color-fg-3: #737373;
+
+  /* Accent */
+  --color-brand: #2457c5;
+  --color-brand-hover: #1d47a3;
+  --color-brand-soft: rgb(36 87 197 / 0.08);
+
+  /* Navigation rail (dark graphite) */
+  --color-rail: #141415;
+  --color-rail-raised: #232325;
+  --color-rail-line: rgb(237 237 237 / 0.08);
+  --color-rail-fg: #ededed;
+  --color-rail-fg-2: #a1a1a6;
+  --color-rail-fg-3: #85858b;
+
+  /* Status dots (meaning only) */
+  --color-st-paid: #16a34a;
+  --color-st-unpaid: #d97706;
+  --color-st-overdue: #dc2626;
+  --color-st-review: #2457c5;
+  --color-negative: #dc2626;
+
+  --shadow-small: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.06);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page);
+    color: var(--color-fg);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

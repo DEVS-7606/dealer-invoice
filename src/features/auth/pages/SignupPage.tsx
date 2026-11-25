@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Zap } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function SignupPage() {
@@ -45,80 +45,83 @@ export default function SignupPage() {
     }
   };
 
+  const inputClass =
+    "h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-3 transition-colors duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-raised";
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-[#f9fafb] to-[#eff6ff] flex items-center justify-center p-4">
-      <div
-        className="w-full max-w-4xl flex bg-white rounded-2xl shadow-xl overflow-hidden"
-        style={{ minHeight: "580px" }}
-      >
-        {/* Left side */}
-        <div className="hidden md:flex md:w-1/2 bg-[#1f2937] flex-col justify-between p-10">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-[#3b82f6] rounded-lg flex items-center justify-center">
-              <Zap size={16} className="text-white" />
-            </div>
-            <span className="text-white font-semibold text-lg">
-              Dealers Invoice
-            </span>
-          </div>
+    <div className="min-h-screen grid md:grid-cols-2 bg-page">
+      {/* Product panel */}
+      <div className="hidden md:flex flex-col justify-between bg-rail px-12 py-10">
+        <span className="text-rail-fg font-medium text-lg leading-none">
+          Dealers Invoice
+        </span>
 
-          <div>
-            <h2 className="text-white text-2xl font-semibold leading-snug mb-4">
-              Start managing invoices
-              <br />
-              like a pro.
-            </h2>
-            <p className="text-gray-400 text-sm leading-relaxed">
-              Join businesses who use our system to stay on top of their
-              supplier invoices and cash flow.
-            </p>
+        <div className="max-w-md">
+          <h2 className="text-rail-fg text-4xl font-medium leading-tight tracking-[-0.02em]">
+            Keep supplier invoices and payments in one place
+          </h2>
+          <p className="mt-4 text-rail-fg-2 text-base leading-relaxed">
+            Create an account, forward your first supplier email and review
+            the extracted invoice.
+          </p>
 
-            <div className="mt-8 grid grid-cols-2 gap-4">
-              {[
-                { label: "500+", desc: "Businesses" },
-                { label: "₹2Cr+", desc: "Invoices tracked" },
-                { label: "99%", desc: "Uptime" },
-                { label: "< 1 min", desc: "Setup time" },
-              ].map((stat) => (
-                <div key={stat.label} className="bg-white/5 rounded-lg p-3">
-                  <div className="text-white font-semibold">{stat.label}</div>
-                  <div className="text-gray-500 text-xs">{stat.desc}</div>
+          <ol className="mt-10 space-y-4">
+            {[
+              {
+                title: "Forward the invoice email",
+                desc: "Each account gets its own forwarding address",
+              },
+              {
+                title: "Let it extract the data",
+                desc: "Vendor, amounts and due dates are read from the email",
+              },
+              {
+                title: "Review and track payment",
+                desc: "Check the result, then mark invoices as paid",
+              },
+            ].map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="font-mono text-xs text-rail-fg-3 pt-1">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <p className="text-sm text-rail-fg">{step.title}</p>
+                  <p className="mt-0.5 text-sm text-rail-fg-3">{step.desc}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="text-gray-600 text-xs">© 2026 Dealers Invoice</div>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        {/* Right side */}
-        <div className="w-full md:w-1/2 flex flex-col justify-center px-8 py-10">
-          <div className="mb-7">
-            <div className="flex items-center gap-2 mb-5 md:hidden">
-              <div className="w-7 h-7 bg-[#3b82f6] rounded-lg flex items-center justify-center">
-                <Zap size={14} className="text-white" />
-              </div>
-              <span className="text-gray-900 font-semibold">
-                Dealers Invoice
-              </span>
-            </div>
-            <h1 className="text-2xl font-bold text-[#1f2937] mb-1">
-              Create your account
-            </h1>
-            <p className="text-gray-500 text-sm">
-              Get started in under a minute
-            </p>
-          </div>
+        <p className="text-rail-fg-3 text-xs">© 2026 Dealers Invoice</p>
+      </div>
+
+      {/* Form */}
+      <div className="flex items-center justify-center px-6 py-10">
+        <div className="w-full max-w-sm">
+          <span className="md:hidden block text-fg font-medium text-lg leading-none mb-10">
+            Dealers Invoice
+          </span>
+
+          <h1 className="text-3xl font-medium leading-tight text-fg">
+            Create your account
+          </h1>
+          <p className="mt-1 text-sm text-fg-3">
+            Set up your business in a minute
+          </p>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            <div
+              role="alert"
+              className="mt-6 rounded-lg border border-negative/30 bg-negative/5 px-3 py-2.5 text-sm text-negative"
+            >
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg mb-1.5">
                 Business name
               </label>
               <input
@@ -126,14 +129,14 @@ export default function SignupPage() {
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="Acme Pvt Ltd"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-colors"
+                className={inputClass}
                 required
                 disabled={loading}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg mb-1.5">
                 Work email
               </label>
               <input
@@ -141,14 +144,14 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@business.com"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-colors"
+                className={inputClass}
                 required
                 disabled={loading}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -157,23 +160,23 @@ export default function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 8 characters"
-                  className="w-full px-3.5 py-2.5 pr-10 border border-[#e5e7eb] rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-colors"
+                  className={`${inputClass} pr-10`}
                   required
                   disabled={loading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg transition-colors duration-150"
                   disabled={loading}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg mb-1.5">
                 Confirm password
               </label>
               <div className="relative">
@@ -182,17 +185,17 @@ export default function SignupPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="w-full px-3.5 py-2.5 pr-10 border border-[#e5e7eb] rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-colors"
+                  className={`${inputClass} pr-10`}
                   required
                   disabled={loading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg transition-colors duration-150"
                   disabled={loading}
                 >
-                  {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showConfirm ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
                 </button>
               </div>
             </div>
@@ -202,18 +205,18 @@ export default function SignupPage() {
                 type="checkbox"
                 checked={terms}
                 onChange={(e) => setTerms(e.target.checked)}
-                className="mt-0.5 w-4 h-4 text-[#3b82f6] border-gray-300 rounded"
+                className="mt-0.5 h-4 w-4 rounded border-line-strong accent-brand"
                 required
                 disabled={loading}
               />
-              <span className="text-sm text-gray-600">
+              <span className="text-sm text-fg-2 font-normal">
                 I agree to the{" "}
-                <a href="#" className="text-[#3b82f6] hover:underline">
+                <a href="#" className="text-brand hover:text-brand-hover transition-colors duration-150">
                   Terms of Service
                 </a>{" "}
                 and{" "}
-                <a href="#" className="text-[#3b82f6] hover:underline">
-                  Privacy Policy
+                <a href="#" className="text-brand hover:text-brand-hover transition-colors duration-150">
+                  Privacy policy
                 </a>
               </span>
             </label>
@@ -221,19 +224,19 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white py-2.5 px-4 rounded-lg text-sm font-medium transition-colors mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-2 h-10 w-full rounded-lg bg-brand text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-soft hover:bg-brand-hover active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
             >
-              {loading ? "Creating account..." : "Create account"}
+              {loading ? "Creating account" : "Create account"}
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-gray-500">
+          <p className="mt-8 text-sm text-fg-3">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="text-[#3b82f6] hover:underline font-medium"
+              className="text-brand hover:text-brand-hover transition-colors duration-150"
             >
-              Login
+              Log in
             </Link>
           </p>
         </div>

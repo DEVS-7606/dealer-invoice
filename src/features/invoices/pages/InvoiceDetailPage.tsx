@@ -73,7 +73,7 @@ export default function InvoiceDetailPage() {
         <Card className="p-12">
           <EmptyState
             icon={<FileText size={48} />}
-            title="Invoice Not Found"
+            title="Invoice not found"
             description={
               error || "The invoice you're looking for doesn't exist."
             }
@@ -93,19 +93,19 @@ export default function InvoiceDetailPage() {
       <div className="mb-6">
         <Link
           to="/invoices"
-          className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4"
+          className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg mb-4"
         >
           <ArrowLeft size={16} />
           Back to Invoices
         </Link>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[#1f2937] mb-2">
+            <h1 className="text-2xl font-medium text-fg mb-2">
               Invoice {invoice.invoice_number}
             </h1>
             <div className="flex items-center gap-3">
               <StatusBadge status={invoice.status} />
-              <span className="text-sm text-gray-500 capitalize">
+              <span className="text-sm text-fg-3 capitalize">
                 Source: {invoice.source}
               </span>
             </div>
@@ -147,37 +147,37 @@ export default function InvoiceDetailPage() {
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardContent>
-              <h2 className="text-lg font-semibold text-[#1f2937] mb-6">
-                Invoice Details
+              <h2 className="text-lg font-medium text-fg mb-6">
+                Invoice details
               </h2>
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <div className="text-xs text-gray-500 mb-1">
-                    Invoice Number
+                  <div className="text-xs text-fg-3 mb-1">
+                    Invoice number
                   </div>
-                  <div className="text-sm font-medium text-gray-900">
+                  <div className="text-sm font-medium text-fg">
                     {invoice.invoice_number}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-500 mb-1">Invoice Date</div>
-                  <div className="text-sm font-medium text-gray-900 flex items-center gap-2">
-                    <Calendar size={14} className="text-gray-400" />
+                  <div className="text-xs text-fg-3 mb-1">Invoice date</div>
+                  <div className="text-sm font-medium text-fg flex items-center gap-2">
+                    <Calendar size={14} className="text-fg-3" />
                     {invoice.invoice_date
                       ? formatDate(invoice.invoice_date)
                       : "-"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-500 mb-1">Due Date</div>
-                  <div className="text-sm font-medium text-gray-900 flex items-center gap-2">
-                    <Calendar size={14} className="text-gray-400" />
+                  <div className="text-xs text-fg-3 mb-1">Due date</div>
+                  <div className="text-sm font-medium text-fg flex items-center gap-2">
+                    <Calendar size={14} className="text-fg-3" />
                     {invoice.due_date ? formatDate(invoice.due_date) : "-"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-500 mb-1">Currency</div>
-                  <div className="text-sm font-medium text-gray-900">
+                  <div className="text-xs text-fg-3 mb-1">Currency</div>
+                  <div className="text-sm font-medium text-fg">
                     {invoice.currency}
                   </div>
                 </div>
@@ -187,34 +187,34 @@ export default function InvoiceDetailPage() {
 
           <Card>
             <CardContent>
-              <h2 className="text-lg font-semibold text-[#1f2937] mb-6 flex items-center gap-2">
+              <h2 className="text-lg font-medium text-fg mb-6 flex items-center gap-2">
                 <Building2 size={20} />
-                Vendor Information
+                Vendor information
               </h2>
               <div className="space-y-4">
                 <div>
-                  <div className="text-xs text-gray-500 mb-1">Vendor Name</div>
-                  <div className="text-sm font-medium text-gray-900">
-                    {invoice.vendor?.name || "Unknown Vendor"}
+                  <div className="text-xs text-fg-3 mb-1">Vendor name</div>
+                  <div className="text-sm font-medium text-fg">
+                    {invoice.vendor?.name || "Unknown vendor"}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {invoice.vendor?.email && (
                     <div>
-                      <div className="text-xs text-gray-500 mb-1 flex items-center gap-1">
+                      <div className="text-xs text-fg-3 mb-1 flex items-center gap-1">
                         <Mail size={12} /> Email
                       </div>
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-fg">
                         {invoice.vendor.email}
                       </div>
                     </div>
                   )}
                   {invoice.vendor?.phone && (
                     <div>
-                      <div className="text-xs text-gray-500 mb-1 flex items-center gap-1">
+                      <div className="text-xs text-fg-3 mb-1 flex items-center gap-1">
                         <Phone size={12} /> Phone
                       </div>
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-fg">
                         {invoice.vendor.phone}
                       </div>
                     </div>
@@ -222,10 +222,10 @@ export default function InvoiceDetailPage() {
                 </div>
                 {invoice.vendor?.address && (
                   <div>
-                    <div className="text-xs text-gray-500 mb-1 flex items-center gap-1">
+                    <div className="text-xs text-fg-3 mb-1 flex items-center gap-1">
                       <MapPin size={12} /> Address
                     </div>
-                    <div className="text-sm text-gray-900">
+                    <div className="text-sm text-fg">
                       {invoice.vendor.address}
                     </div>
                   </div>
@@ -236,21 +236,21 @@ export default function InvoiceDetailPage() {
 
           <Card>
             <CardContent>
-              <h2 className="text-lg font-semibold text-[#1f2937] mb-6">
-                Amount Breakdown
+              <h2 className="text-lg font-medium text-fg mb-6">
+                Amount breakdown
               </h2>
               <div className="space-y-3">
                 <div className="flex items-center justify-between py-2">
-                  <span className="text-sm text-gray-600">Subtotal</span>
-                  <span className="text-sm font-medium text-gray-900">
+                  <span className="text-sm text-fg-2">Subtotal</span>
+                  <span className="text-sm font-medium text-fg">
                     {formatCurrency(invoice.subtotal ?? 0)}
                   </span>
                 </div>
 
                 {(invoice.cgst_amount ?? 0) > 0 && (
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-sm text-gray-600">CGST</span>
-                    <span className="text-sm font-medium text-gray-900">
+                    <span className="text-sm text-fg-2">CGST</span>
+                    <span className="text-sm font-medium text-fg">
                       {formatCurrency(invoice.cgst_amount ?? 0)}
                     </span>
                   </div>
@@ -258,8 +258,8 @@ export default function InvoiceDetailPage() {
 
                 {(invoice.sgst_amount ?? 0) > 0 && (
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-sm text-gray-600">SGST</span>
-                    <span className="text-sm font-medium text-gray-900">
+                    <span className="text-sm text-fg-2">SGST</span>
+                    <span className="text-sm font-medium text-fg">
                       {formatCurrency(invoice.sgst_amount ?? 0)}
                     </span>
                   </div>
@@ -267,27 +267,27 @@ export default function InvoiceDetailPage() {
 
                 {(invoice.igst_amount ?? 0) > 0 && (
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-sm text-gray-600">IGST</span>
-                    <span className="text-sm font-medium text-gray-900">
+                    <span className="text-sm text-fg-2">IGST</span>
+                    <span className="text-sm font-medium text-fg">
                       {formatCurrency(invoice.igst_amount ?? 0)}
                     </span>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between py-2 border-t border-[#e5e7eb]">
-                  <span className="text-sm font-medium text-gray-600">
-                    Total Tax
+                <div className="flex items-center justify-between py-2 border-t border-line">
+                  <span className="text-sm font-medium text-fg-2">
+                    Total tax
                   </span>
-                  <span className="text-sm font-medium text-gray-900">
+                  <span className="text-sm font-medium text-fg">
                     {formatCurrency(invoice.tax_total ?? 0)}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between py-3 border-t-2 border-[#e5e7eb]">
-                  <span className="text-base font-semibold text-gray-900">
-                    Total Amount
+                <div className="flex items-center justify-between py-3 border-t-2 border-line">
+                  <span className="text-base font-medium text-fg">
+                    Total amount
                   </span>
-                  <span className="text-xl font-bold text-[#3b82f6]">
+                  <span className="text-xl font-medium text-brand">
                     {formatCurrency(invoice.total_amount)}
                   </span>
                 </div>
@@ -298,25 +298,25 @@ export default function InvoiceDetailPage() {
 
         <div className="space-y-6">
           {invoice.status === "paid" && invoice.payment_reference && (
-            <div className="bg-[#10b981]/5 border border-[#10b981]/20 rounded-xl p-6">
-              <h3 className="text-sm font-semibold text-[#10b981] mb-4 flex items-center gap-2">
+            <div className="bg-st-paid/5 border border-st-paid/20 rounded-xl p-6">
+              <h3 className="text-sm font-medium text-st-paid mb-4 flex items-center gap-2">
                 <CheckCircle size={16} />
-                Payment Received
+                Payment received
               </h3>
               <div className="space-y-3">
                 {invoice.paid_at && (
                   <div>
-                    <div className="text-xs text-gray-600 mb-1">
-                      Payment Date
+                    <div className="text-xs text-fg-2 mb-1">
+                      Payment date
                     </div>
-                    <div className="text-sm font-medium text-gray-900">
+                    <div className="text-sm font-medium text-fg">
                       {formatDate(invoice.paid_at)}
                     </div>
                   </div>
                 )}
                 <div>
-                  <div className="text-xs text-gray-600 mb-1">Reference</div>
-                  <div className="text-sm font-mono text-gray-900">
+                  <div className="text-xs text-fg-2 mb-1">Reference</div>
+                  <div className="text-sm font-mono text-fg">
                     {invoice.payment_reference}
                   </div>
                 </div>
@@ -326,41 +326,41 @@ export default function InvoiceDetailPage() {
 
           <Card>
             <CardContent>
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">
+              <h3 className="text-sm font-medium text-fg mb-4">
                 Timeline
               </h3>
               <div className="space-y-4">
                 <div className="flex gap-3">
-                  <div className="w-2 h-2 rounded-full bg-[#3b82f6] mt-1.5 shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-brand mt-1.5 shrink-0" />
                   <div>
-                    <div className="text-sm font-medium text-gray-900">
-                      Invoice Created
+                    <div className="text-sm font-medium text-fg">
+                      Invoice created
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-fg-3">
                       {formatDate(invoice.created_at)}
                     </div>
                   </div>
                 </div>
                 {invoice.status === "paid" && invoice.paid_at && (
                   <div className="flex gap-3">
-                    <div className="w-2 h-2 rounded-full bg-[#10b981] mt-1.5 shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-st-paid mt-1.5 shrink-0" />
                     <div>
-                      <div className="text-sm font-medium text-gray-900">
-                        Payment Received
+                      <div className="text-sm font-medium text-fg">
+                        Payment received
                       </div>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-fg-3">
                         {formatDate(invoice.paid_at)}
                       </div>
                     </div>
                   </div>
                 )}
                 <div className="flex gap-3">
-                  <div className="w-2 h-2 rounded-full bg-gray-300 mt-1.5 shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-line-strong mt-1.5 shrink-0" />
                   <div>
-                    <div className="text-sm font-medium text-gray-900">
-                      Last Updated
+                    <div className="text-sm font-medium text-fg">
+                      Last updated
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-fg-3">
                       {formatDate(invoice.updated_at)}
                     </div>
                   </div>
@@ -371,8 +371,8 @@ export default function InvoiceDetailPage() {
 
           <Card>
             <CardContent>
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">
-                Quick Actions
+              <h3 className="text-sm font-medium text-fg mb-4">
+                Quick actions
               </h3>
               <div className="space-y-2">
                 {invoice.status !== "paid" && (
@@ -380,7 +380,7 @@ export default function InvoiceDetailPage() {
                     variant="primary"
                     icon={<CheckCircle size={16} />}
                     onClick={handleMarkPaid}
-                    className="w-full justify-center bg-[#10b981] hover:bg-[#059669]"
+                    className="w-full justify-center bg-st-paid hover:bg-st-paid/90"
                   >
                     Mark as Paid
                   </Button>
@@ -394,7 +394,7 @@ export default function InvoiceDetailPage() {
                         className="w-full justify-center"
                         disabled
                       >
-                        Send Reminder
+                        Send reminder
                       </Button>
                     </span>
                   </TooltipTrigger>
@@ -421,12 +421,12 @@ export default function InvoiceDetailPage() {
 
           {invoice.duplicate_status === "duplicate" &&
             invoice.duplicate_of_invoice_id && (
-              <div className="bg-[#f59e0b]/5 border border-[#f59e0b]/20 rounded-xl p-6">
-                <h3 className="text-sm font-semibold text-[#f59e0b] mb-2 flex items-center gap-2">
+              <div className="bg-st-unpaid/5 border border-st-unpaid/20 rounded-xl p-6">
+                <h3 className="text-sm font-medium text-st-unpaid mb-2 flex items-center gap-2">
                   <AlertTriangle size={16} />
-                  Possible Duplicate
+                  Possible duplicate
                 </h3>
-                <p className="text-xs text-gray-600">
+                <p className="text-xs text-fg-2">
                   This invoice may be a duplicate of another invoice.
                 </p>
               </div>

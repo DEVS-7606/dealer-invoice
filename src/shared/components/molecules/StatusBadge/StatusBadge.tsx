@@ -9,7 +9,7 @@ const statusConfig: Record<InvoiceStatus, { label: string; variant: 'success' | 
   paid: { label: 'Paid', variant: 'success' },
   unpaid: { label: 'Unpaid', variant: 'warning' },
   overdue: { label: 'Overdue', variant: 'danger' },
-  needs_review: { label: 'Needs Review', variant: 'info' },
+  needs_review: { label: 'Needs review', variant: 'info' },
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {

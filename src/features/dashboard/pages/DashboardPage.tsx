@@ -1,18 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FileText,
-  AlertTriangle,
-  CheckCircle,
-  Copy,
-  Check,
-  Plus,
-  Building2,
-  Mail,
-  Clock,
-  Search,
-  TrendingDown,
-} from "lucide-react";
+import { Copy, Check, Plus, Building2 } from "lucide-react";
+import { format } from "date-fns";
 import { Spinner } from "@/shared/components/atoms/Spinner";
 import { Button } from "@/shared/components/atoms/Button";
 import { Card, CardContent } from "@/shared/components/atoms/Card";
@@ -63,7 +52,7 @@ export default function DashboardPage() {
       <div className="p-8 max-w-[1400px] mx-auto flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
           <Spinner size="lg" />
-          <p className="text-gray-500 text-sm">Loading dashboard...</p>
+          <p className="text-fg-3 text-sm">Loading dashboard</p>
         </div>
       </div>
     );
@@ -72,13 +61,16 @@ export default function DashboardPage() {
   if (statsError) {
     return (
       <div className="p-8 max-w-[1400px] mx-auto">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-800 text-sm">
-            Error loading dashboard: {statsError}
+        <div
+          role="alert"
+          className="rounded-lg border border-negative/30 bg-negative/5 p-4"
+        >
+          <p className="text-negative text-sm">
+            Could not load the dashboard: {statsError}
           </p>
           <button
             onClick={refetchStats}
-            className="mt-2 text-sm text-red-600 hover:text-red-700 underline"
+            className="mt-2 text-sm text-negative underline underline-offset-2 hover:no-underline"
           >
             Try again
           </button>
@@ -87,190 +79,154 @@ export default function DashboardPage() {
     );
   }
 
+  const forwardingEmail = user?.forwarding_email || FORWARDING_EMAIL;
+
+  // Status counts come from the stats over all invoices, not the 5 on screen.
+  const totalInvoices = stats?.total_invoices ?? 0;
+  const paidCount = stats?.paid_count ?? 0;
+  const unpaidCount = stats?.unpaid_count ?? 0;
+  const overdueCount = stats?.overdue_count ?? 0;
+  const reviewCount = Math.max(
+    totalInvoices - paidCount - unpaidCount - overdueCount,
+    0,
+  );
+  const statusRows = [
+    { label: "Paid", count: paidCount, dot: "bg-st-paid" },
+    { label: "Unpaid", count: unpaidCount, dot: "bg-st-unpaid" },
+    { label: "Overdue", count: overdueCount, dot: "bg-st-overdue" },
+    { label: "Needs review", count: reviewCount, dot: "bg-st-review" },
+  ];
+
   return (
     <div className="p-8 max-w-[1400px] mx-auto">
       <PageHeader
         title="Dashboard"
-        subtitle="Here's what's happening with your invoices today."
+        subtitle={format(new Date(), "MMMM yyyy")}
+        action={
+          <div className="flex gap-2">
+            <Link to="/vendors">
+              <Button variant="secondary" icon={<Building2 size={16} strokeWidth={1.5} />}>
+                Add vendor
+              </Button>
+            </Link>
+            <Button
+              icon={<Plus size={16} strokeWidth={1.5} />}
+              onClick={() => setShowAddModal(true)}
+            >
+              Add invoice
+            </Button>
+          </div>
+        }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
         <StatCard
-          title="Total Invoices"
-          value={stats?.total_invoices ?? 0}
-          icon={<FileText size={20} className="text-[#3b82f6]" />}
-          iconBgColor="bg-[#3b82f6]/10"
+          title="Total invoices"
+          value={totalInvoices}
+          subtitle="All time"
         />
         <StatCard
-          title="Unpaid Amount"
+          title="Unpaid amount"
           value={formatCurrency(stats?.unpaid_amount ?? 0)}
-          icon={<TrendingDown size={20} className="text-[#f59e0b]" />}
-          iconBgColor="bg-[#f59e0b]/10"
-          subtitle={`${stats?.unpaid_count ?? 0} invoices`}
+          subtitle={`${unpaidCount} unpaid invoices`}
         />
         <StatCard
-          title="Overdue Amount"
+          title="Overdue amount"
           value={formatCurrency(stats?.overdue_amount ?? 0)}
-          icon={<AlertTriangle size={20} className="text-[#ef4444]" />}
-          iconBgColor="bg-[#ef4444]/10"
-          subtitle={`${stats?.overdue_count ?? 0} invoices`}
+          subtitle={`${overdueCount} overdue invoices`}
         />
         <StatCard
-          title="Paid This Month"
+          title="Paid this month"
           value={formatCurrency(stats?.paid_this_month ?? 0)}
-          icon={<CheckCircle size={20} className="text-[#10b981]" />}
-          iconBgColor="bg-[#10b981]/10"
-          subtitle={`${stats?.paid_count ?? 0} invoices`}
+          subtitle={`${paidCount} paid in total`}
         />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 space-y-6">
+        <div className="xl:col-span-2">
           <RecentInvoicesTable invoices={invoices} />
-
-          <Card>
-            <CardContent>
-              <h2 className="text-base font-semibold text-[#1f2937] mb-4">
-                Quick Actions
-              </h2>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  icon={<Plus size={16} />}
-                  onClick={() => setShowAddModal(true)}
-                >
-                  Add Invoice
-                </Button>
-                <Link to="/vendors">
-                  <Button variant="secondary" icon={<Building2 size={16} />}>
-                    Add Vendor
-                  </Button>
-                </Link>
-                <Button
-                  variant="secondary"
-                  onClick={handleCopy}
-                  icon={
-                    copied ? (
-                      <Check size={16} className="text-[#10b981]" />
-                    ) : (
-                      <Copy size={16} />
-                    )
-                  }
-                >
-                  {copied ? "Copied!" : "Copy Email"}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-6">
           <Card>
             <CardContent>
-              <h2 className="text-base font-semibold text-[#1f2937] mb-1">
-                Get Started
-              </h2>
-              <p className="text-xs text-gray-500 mb-5">
-                Forward invoices to your unique email address
+              <h2 className="text-base font-medium text-fg">Get started</h2>
+              <p className="mt-1 text-sm text-fg-3 mb-5">
+                Forward invoices to your own address
               </p>
 
-              <div className="flex items-center gap-2 bg-[#f9fafb] border border-[#e5e7eb] rounded-lg px-3 py-2.5 mb-6">
-                <Mail size={14} className="text-[#3b82f6] shrink-0" />
-                <span className="text-xs text-gray-700 flex-1 truncate font-mono">
-                  {user?.forwarding_email || FORWARDING_EMAIL}
+              <div className="flex items-center gap-2 bg-raised border border-line rounded-lg pl-3 pr-1 h-10 mb-6">
+                <span className="text-sm text-fg flex-1 truncate font-mono">
+                  {forwardingEmail}
                 </span>
                 <button
                   onClick={handleCopy}
-                  className="shrink-0 p-1 text-gray-400 hover:text-[#3b82f6] transition-colors"
-                  title="Copy email"
+                  aria-label={copied ? "Copied" : "Copy email address"}
+                  className="shrink-0 h-8 w-8 flex items-center justify-center rounded-md text-fg-3 hover:text-fg hover:bg-surface transition-colors duration-150"
                 >
                   {copied ? (
-                    <Check size={14} className="text-[#10b981]" />
+                    <Check size={14} strokeWidth={1.5} className="text-st-paid" />
                   ) : (
-                    <Copy size={14} />
+                    <Copy size={14} strokeWidth={1.5} />
                   )}
                 </button>
               </div>
 
-              <div className="space-y-4">
+              <ol className="space-y-4">
                 {[
                   {
-                    icon: Mail,
-                    color: "bg-[#3b82f6]/10 text-[#3b82f6]",
                     title: "Forward invoice email",
-                    desc: "Forward any supplier invoice email to your unique address",
+                    desc: "Forward any supplier invoice email to your address",
                   },
                   {
-                    icon: Clock,
-                    color: "bg-[#f59e0b]/10 text-[#f59e0b]",
                     title: "Wait for processing",
-                    desc: "System extracts data automatically in under 60 seconds",
+                    desc: "The system extracts the data automatically, in under 60 seconds",
                   },
                   {
-                    icon: Search,
-                    color: "bg-[#10b981]/10 text-[#10b981]",
                     title: "Review in dashboard",
-                    desc: "Verify extracted data and manage payment status",
+                    desc: "Verify the extracted data and manage payment status",
                   },
                 ].map((step, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <div
-                      className={`w-8 h-8 ${step.color} rounded-lg flex items-center justify-center shrink-0 mt-0.5`}
-                    >
-                      <step.icon size={14} />
-                    </div>
+                  <li key={step.title} className="flex gap-3">
+                    <span className="font-mono text-xs text-fg-3 pt-0.5 w-5 shrink-0">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <div>
-                      <div className="text-sm font-medium text-gray-800">
+                      <div className="text-sm font-medium text-fg">
                         {step.title}
                       </div>
-                      <div className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                      <div className="text-sm text-fg-3 mt-0.5">
                         {step.desc}
                       </div>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent>
-              <h2 className="text-base font-semibold text-[#1f2937] mb-4">
-                Invoice Status
+              <h2 className="text-base font-medium text-fg mb-4">
+                Invoice status
               </h2>
-              <div className="space-y-3">
-                {(
-                  [
-                    { key: "paid", label: "Paid", color: "bg-[#10b981]" },
-                    { key: "unpaid", label: "Unpaid", color: "bg-[#f59e0b]" },
-                    { key: "overdue", label: "Overdue", color: "bg-[#ef4444]" },
-                    {
-                      key: "needs_review",
-                      label: "Needs Review",
-                      color: "bg-[#8b5cf6]",
-                    },
-                  ] as const
-                ).map(({ key, label, color }) => {
-                  const count = invoices.filter((i) => i.status === key).length;
-                  const total = invoices.length;
-                  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-                  return (
-                    <div key={key}>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm text-gray-600">{label}</span>
-                        <span className="text-sm font-medium text-gray-800">
-                          {count}
-                        </span>
-                      </div>
-                      <div className="h-1.5 bg-[#f3f4f6] rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${color}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <ul className="divide-y divide-line">
+                {statusRows.map(({ label, count, dot }) => (
+                  <li
+                    key={label}
+                    className="flex items-center justify-between h-10"
+                  >
+                    <span className="flex items-center gap-2 text-sm text-fg-2">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${dot}`}
+                        aria-hidden="true"
+                      />
+                      {label}
+                    </span>
+                    <span className="text-sm text-fg">{count}</span>
+                  </li>
+                ))}
+              </ul>
             </CardContent>
           </Card>
         </div>

@@ -12,7 +12,7 @@ const sizeStyles = {
 export function Spinner({ size = 'md', className = '' }: SpinnerProps) {
   return (
     <div
-      className={`animate-spin rounded-full border-2 border-gray-200 border-t-[#3b82f6] ${sizeStyles[size]} ${className}`}
+      className={`animate-spin rounded-full border-2 border-line-strong border-t-brand ${sizeStyles[size]} ${className}`}
     />
   );
 }

@@ -10,7 +10,6 @@ import {
   User,
   Menu,
   X,
-  Zap,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -41,91 +40,89 @@ export function Layout() {
   const userEmail = user?.email || "user@example.com";
 
   return (
-    <div className="flex h-screen bg-[#f9fafb] overflow-hidden">
+    <div className="flex h-screen bg-page overflow-hidden">
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-20 bg-fg/40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-30 w-60 flex flex-col bg-[#1f2937] transition-transform duration-300 ${
+        className={`fixed lg:static inset-y-0 left-0 z-30 w-60 flex flex-col bg-rail transition-transform duration-300 ease-soft ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         {/* Logo */}
-        <div className="flex items-center gap-2 px-6 h-16 border-b border-white/10">
-          <div className="w-8 h-8 bg-[#3b82f6] rounded-lg flex items-center justify-center">
-            <Zap size={16} className="text-white" />
-          </div>
-          <span className="text-white font-semibold text-lg tracking-tight">
+        <div className="flex items-center px-6 h-16 border-b border-rail-line">
+          <span className="text-rail-fg font-medium text-lg leading-none">
             Dealers Invoice
           </span>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           {navItems.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
               to={to}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                `flex items-center gap-2.5 h-9 px-3 rounded-lg text-sm transition-colors duration-150 ${
                   isActive
-                    ? "bg-[#3b82f6]/20 text-white border-l-2 border-[#3b82f6]"
-                    : "text-gray-400 hover:bg-white/10 hover:text-white"
+                    ? "bg-rail-raised text-rail-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]"
+                    : "text-rail-fg-2 hover:bg-rail-raised/60 hover:text-rail-fg"
                 }`
               }
             >
-              <Icon size={18} />
+              <Icon size={16} strokeWidth={1.5} className="shrink-0" />
               <span>{label}</span>
             </NavLink>
           ))}
         </nav>
 
         {/* User section */}
-        <div className="px-3 py-4 border-t border-white/10">
+        <div className="px-3 py-4 border-t border-rail-line">
           <div className="relative">
             <button
               onClick={() => setProfileOpen(!profileOpen)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-rail-fg-2 hover:bg-rail-raised/60 hover:text-rail-fg transition-colors duration-150"
             >
-              <div className="w-8 h-8 bg-[#3b82f6] rounded-full flex items-center justify-center text-white text-sm font-medium shrink-0">
+              <div className="w-8 h-8 bg-rail-raised text-rail-fg-2 rounded-full flex items-center justify-center text-sm font-medium shrink-0">
                 {userInitial}
               </div>
               <div className="flex-1 text-left min-w-0">
-                <div className="text-sm text-white truncate">{userName}</div>
-                <div className="text-xs text-gray-500 truncate">
+                <div className="text-sm text-rail-fg truncate">{userName}</div>
+                <div className="text-xs text-rail-fg-3 truncate">
                   {userEmail}
                 </div>
               </div>
               <ChevronDown
                 size={14}
-                className={`shrink-0 transition-transform ${profileOpen ? "rotate-180" : ""}`}
+                strokeWidth={1.5}
+                className={`shrink-0 transition-transform duration-150 ${profileOpen ? "rotate-180" : ""}`}
               />
             </button>
 
             {profileOpen && (
-              <div className="absolute bottom-full left-0 right-0 mb-1 bg-[#374151] rounded-lg border border-white/10 overflow-hidden shadow-lg">
+              <div className="absolute bottom-full left-0 right-0 mb-1 bg-rail-raised rounded-lg border border-rail-line overflow-hidden">
                 <button
                   onClick={() => {
                     setProfileOpen(false);
                     navigate("/settings");
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:bg-white/10 transition-colors"
+                  className="w-full flex items-center gap-2.5 h-9 px-3 text-sm text-rail-fg-2 hover:bg-white/5 hover:text-rail-fg transition-colors duration-150"
                 >
-                  <User size={14} />
+                  <User size={14} strokeWidth={1.5} />
                   Profile
                 </button>
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:bg-white/10 transition-colors"
+                  className="w-full flex items-center gap-2.5 h-9 px-3 text-sm text-rail-fg-2 hover:bg-white/5 hover:text-rail-fg transition-colors duration-150"
                 >
-                  <LogOut size={14} />
+                  <LogOut size={14} strokeWidth={1.5} />
                   Log out
                 </button>
               </div>
@@ -136,32 +133,16 @@ export function Layout() {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Header */}
-        <header className="h-16 bg-white border-b border-[#e5e7eb] flex items-center justify-between px-6 shrink-0">
+        {/* Mobile header: the sidebar holds identity on desktop */}
+        <header className="lg:hidden h-14 bg-surface border-b border-line flex items-center gap-3 px-4 shrink-0">
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className="p-1.5 rounded-lg text-fg-2 hover:bg-raised transition-colors duration-150"
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
           </button>
-
-          <div className="hidden lg:block">
-            <p className="text-sm text-gray-500">
-              Welcome back,{" "}
-              <span className="text-gray-900 font-medium">{userName}</span>
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 ml-auto">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-[#3b82f6] rounded-full flex items-center justify-center text-white text-sm font-medium">
-                {userInitial}
-              </div>
-              <span className="text-sm text-gray-700 hidden sm:block">
-                {userName}
-              </span>
-            </div>
-          </div>
+          <span className="text-base font-medium text-fg">Dealers Invoice</span>
         </header>
 
         {/* Page content */}

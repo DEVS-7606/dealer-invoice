@@ -145,18 +145,18 @@ export function AddInvoiceModal({
     <Modal
       isOpen
       onClose={onClose}
-      title={isEdit ? "Edit Invoice" : "Add New Invoice"}
+      title={isEdit ? "Edit invoice" : "Add new invoice"}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Invoice Information
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Invoice information
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Invoice Number *
               </label>
               <input
@@ -166,12 +166,12 @@ export function AddInvoiceModal({
                   setFormData({ ...formData, invoiceNumber: e.target.value })
                 }
                 placeholder="INV-001"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Vendor *
               </label>
               <select
@@ -179,10 +179,10 @@ export function AddInvoiceModal({
                 onChange={(e) =>
                   setFormData({ ...formData, vendorId: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                 required
               >
-                <option value="">Select Vendor</option>
+                <option value="">Select vendor</option>
                 {vendors
                   .filter((v) => v.is_active)
                   .map((vendor) => (
@@ -193,7 +193,7 @@ export function AddInvoiceModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Invoice Date *
               </label>
               <input
@@ -202,12 +202,12 @@ export function AddInvoiceModal({
                 onChange={(e) =>
                   setFormData({ ...formData, invoiceDate: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Due Date *
               </label>
               <input
@@ -216,12 +216,12 @@ export function AddInvoiceModal({
                 onChange={(e) =>
                   setFormData({ ...formData, dueDate: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Currency
               </label>
               <select
@@ -229,7 +229,7 @@ export function AddInvoiceModal({
                 onChange={(e) =>
                   setFormData({ ...formData, currency: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value="INR">INR (₹)</option>
                 <option value="USD">USD ($)</option>
@@ -237,15 +237,15 @@ export function AddInvoiceModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Tax Type
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+                Tax type
               </label>
               <select
                 value={formData.taxType}
                 onChange={(e) =>
                   setFormData({ ...formData, taxType: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value="cgst_sgst">CGST + SGST (9% + 9%)</option>
                 <option value="igst">IGST (18%)</option>
@@ -257,14 +257,14 @@ export function AddInvoiceModal({
         {/* Line Items */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-gray-900">Line Items</h3>
+            <h3 className="text-sm font-medium text-fg">Line items</h3>
             <button
               type="button"
               onClick={addItem}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#3b82f6] hover:bg-[#3b82f6]/5 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-brand hover:bg-brand/5 rounded-lg transition-colors"
             >
               <Plus size={16} />
-              Add Item
+              Add item
             </button>
           </div>
           <div className="space-y-3">
@@ -279,7 +279,7 @@ export function AddInvoiceModal({
                         updateItem(item.id, "description", e.target.value)
                       }
                       placeholder="Item description"
-                      className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                       required
                     />
                   </div>
@@ -297,7 +297,7 @@ export function AddInvoiceModal({
                       placeholder="Qty"
                       min="1"
                       step="1"
-                      className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                       required
                     />
                   </div>
@@ -315,7 +315,7 @@ export function AddInvoiceModal({
                       placeholder="Price"
                       min="0"
                       step="0.01"
-                      className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                       required
                     />
                   </div>
@@ -324,7 +324,7 @@ export function AddInvoiceModal({
                       type="text"
                       value={`₹${item.amount.toFixed(2)}`}
                       readOnly
-                      className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm bg-gray-50 text-gray-700"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm bg-raised text-fg-2"
                     />
                   </div>
                 </div>
@@ -332,7 +332,7 @@ export function AddInvoiceModal({
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    className="p-2.5 text-gray-400 hover:text-[#ef4444] hover:bg-[#ef4444]/5 rounded-lg transition-colors"
+                    className="p-2.5 text-fg-3 hover:text-st-overdue hover:bg-st-overdue/5 rounded-lg transition-colors"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -343,48 +343,48 @@ export function AddInvoiceModal({
         </div>
 
         {/* Totals */}
-        <div className="bg-[#f9fafb] border border-[#e5e7eb] rounded-lg p-4">
+        <div className="bg-raised border border-line rounded-lg p-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Subtotal</span>
-              <span className="font-medium text-gray-900">
+              <span className="text-fg-2">Subtotal</span>
+              <span className="font-medium text-fg">
                 ₹{subtotal.toFixed(2)}
               </span>
             </div>
             {formData.taxType === "cgst_sgst" ? (
               <>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">CGST (9%)</span>
-                  <span className="font-medium text-gray-900">
+                  <span className="text-fg-2">CGST (9%)</span>
+                  <span className="font-medium text-fg">
                     ₹{cgst.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">SGST (9%)</span>
-                  <span className="font-medium text-gray-900">
+                  <span className="text-fg-2">SGST (9%)</span>
+                  <span className="font-medium text-fg">
                     ₹{sgst.toFixed(2)}
                   </span>
                 </div>
               </>
             ) : (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">IGST (18%)</span>
-                <span className="font-medium text-gray-900">
+                <span className="text-fg-2">IGST (18%)</span>
+                <span className="font-medium text-fg">
                   ₹{igst.toFixed(2)}
                 </span>
               </div>
             )}
-            <div className="flex items-center justify-between text-sm pt-2 border-t border-[#e5e7eb]">
-              <span className="text-gray-600">Total Tax</span>
-              <span className="font-medium text-gray-900">
+            <div className="flex items-center justify-between text-sm pt-2 border-t border-line">
+              <span className="text-fg-2">Total tax</span>
+              <span className="font-medium text-fg">
                 ₹{taxAmount.toFixed(2)}
               </span>
             </div>
-            <div className="flex items-center justify-between pt-2 border-t-2 border-[#e5e7eb]">
-              <span className="text-base font-semibold text-gray-900">
-                Total Amount
+            <div className="flex items-center justify-between pt-2 border-t-2 border-line">
+              <span className="text-base font-medium text-fg">
+                Total amount
               </span>
-              <span className="text-xl font-bold text-[#3b82f6]">
+              <span className="text-xl font-medium text-brand">
                 ₹{total.toFixed(2)}
               </span>
             </div>
@@ -393,7 +393,7 @@ export function AddInvoiceModal({
 
         {/* Notes */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-sm font-medium text-fg-2 mb-1.5">
             Notes
           </label>
           <textarea
@@ -401,25 +401,25 @@ export function AddInvoiceModal({
             onChange={(e) =>
               setFormData({ ...formData, notes: e.target.value })
             }
-            placeholder="Additional notes or comments..."
+            placeholder="Notes"
             rows={3}
-            className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+            className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#e5e7eb]">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={submitting}>
             {submitting
               ? isEdit
-                ? "Saving..."
-                : "Creating..."
+                ? "Saving"
+                : "Creating"
               : isEdit
-                ? "Save Changes"
-                : "Create Invoice"}
+                ? "Save changes"
+                : "Create invoice"}
           </Button>
         </div>
       </form>

@@ -7,7 +7,7 @@ interface CardProps {
 
 export function Card({ children, className = '' }: CardProps) {
   return (
-    <div className={`bg-white rounded-xl border border-[#e5e7eb] ${className}`}>
+    <div className={`bg-surface rounded-xl border border-line ${className}`}>
       {children}
     </div>
   );
@@ -24,8 +24,8 @@ export function CardHeader({ title, subtitle, action, className = '' }: CardHead
   return (
     <div className={`flex items-center justify-between p-6 pb-0 ${className}`}>
       <div>
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-        {subtitle && <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>}
+        <h3 className="text-base font-medium text-fg">{title}</h3>
+        {subtitle && <p className="text-sm text-fg-3 mt-1">{subtitle}</p>}
       </div>
       {action}
     </div>

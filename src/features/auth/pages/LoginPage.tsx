@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Zap } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function LoginPage() {
@@ -28,117 +28,138 @@ export default function LoginPage() {
     }
   };
 
+  const inputClass =
+    "h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-3 transition-colors duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-raised";
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-[#f9fafb] to-[#eff6ff] flex items-center justify-center p-4">
-      <div
-        className="w-full max-w-4xl flex bg-white rounded-2xl shadow-xl overflow-hidden"
-        style={{ minHeight: "560px" }}
-      >
-        {/* Left side - Illustration */}
-        <div className="hidden md:flex md:w-1/2 bg-[#1f2937] flex-col justify-between p-10">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-[#3b82f6] rounded-lg flex items-center justify-center">
-              <Zap size={16} className="text-white" />
-            </div>
-            <span className="text-white font-semibold text-lg">
-              Dealers Invoice
-            </span>
-          </div>
+    <div className="min-h-screen grid md:grid-cols-2 bg-page">
+      {/* Product panel */}
+      <div className="hidden md:flex flex-col justify-between bg-rail px-12 py-10">
+        <span className="text-rail-fg font-medium text-lg leading-none">
+          Dealers Invoice
+        </span>
 
-          <div>
-            <h2 className="text-white text-2xl font-semibold leading-snug mb-4">
-              Manage invoices smarter,
-              <br />
-              not harder.
-            </h2>
-            <p className="text-gray-400 text-sm leading-relaxed">
-              Forward your supplier emails and let our system automatically
-              extract invoice data, track payments, and keep your books
-              organized.
-            </p>
+        <div className="max-w-md">
+          <h2 className="text-rail-fg text-4xl font-medium leading-tight tracking-[-0.02em]">
+            Supplier invoices, read and tracked from your inbox
+          </h2>
+          <p className="mt-4 text-rail-fg-2 text-base leading-relaxed">
+            Forward supplier emails to your own address. Dealers Invoice
+            extracts the invoice data, tracks payments and flags what is
+            overdue.
+          </p>
 
-            {/* Feature list */}
-            <div className="mt-8 space-y-3">
-              {[
-                "Auto-extract invoice data via email",
-                "Track payment status in real-time",
-                "Get overdue alerts automatically",
-              ].map((feat, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="w-5 h-5 bg-[#3b82f6]/20 rounded-full flex items-center justify-center shrink-0">
-                    <div className="w-2 h-2 bg-[#3b82f6] rounded-full" />
-                  </div>
-                  <span className="text-gray-300 text-sm">{feat}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="text-gray-600 text-xs">© 2026 Dealers Invoice</div>
-        </div>
-
-        {/* Right side - Form */}
-        <div className="w-full md:w-1/2 flex flex-col justify-center px-8 py-10">
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-6 md:hidden">
-              <div className="w-7 h-7 bg-[#3b82f6] rounded-lg flex items-center justify-center">
-                <Zap size={14} className="text-white" />
+          {/* What the product produces: one extracted invoice */}
+          <div
+            className="mt-10 rounded-2xl border border-rail-line bg-rail-raised p-5"
+            aria-hidden="true"
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-sm text-rail-fg">Sharma Auto Parts</p>
+                <p className="mt-1 font-mono text-xs text-rail-fg-3">
+                  INV-2041
+                </p>
               </div>
-              <span className="text-gray-900 font-semibold">
-                Dealers Invoice
+              <span className="inline-flex items-center gap-2 text-sm text-rail-fg-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-st-unpaid" />
+                Unpaid
               </span>
             </div>
-            <h1 className="text-2xl font-bold text-[#1f2937] mb-1">
-              Welcome back
-            </h1>
-            <p className="text-gray-500 text-sm">
-              Sign in to your account to continue
-            </p>
+            <div className="mt-6 flex items-end justify-between border-t border-rail-line pt-4">
+              <div>
+                <p className="text-xs text-rail-fg-3">Due 12 Dec 2026</p>
+                <p className="mt-1 text-2xl font-medium leading-none text-rail-fg">
+                  ₹48,210.00
+                </p>
+              </div>
+              <p className="text-xs text-rail-fg-3">Extracted from email</p>
+            </div>
           </div>
 
+          <ul className="mt-8 space-y-2 text-sm text-rail-fg-2">
+            <li>Invoice data extracted from forwarded email</li>
+            <li>Payment status tracked as it changes</li>
+            <li>Overdue alerts sent automatically</li>
+          </ul>
+        </div>
+
+        <p className="text-rail-fg-3 text-xs">© 2026 Dealers Invoice</p>
+      </div>
+
+      {/* Form */}
+      <div className="flex items-center justify-center px-6 py-10">
+        <div className="w-full max-w-sm">
+          <span className="md:hidden block text-fg font-medium text-lg leading-none mb-10">
+            Dealers Invoice
+          </span>
+
+          <h1 className="text-3xl font-medium leading-tight text-fg">
+            Sign in
+          </h1>
+          <p className="mt-1 text-sm text-fg-3">
+            Use your Dealers Invoice account
+          </p>
+
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+            <div
+              role="alert"
+              className="mt-6 rounded-lg border border-negative/30 bg-negative/5 px-3 py-2.5 text-sm text-negative"
+            >
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-fg mb-1.5"
+              >
                 Email address
               </label>
               <input
+                id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@business.com"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-colors"
+                className={inputClass}
                 required
                 disabled={loading}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-fg mb-1.5"
+              >
                 Password
               </label>
               <div className="relative">
                 <input
+                  id="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full px-3.5 py-2.5 pr-10 border border-[#e5e7eb] rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-colors"
+                  placeholder="Password"
+                  className={`${inputClass} pr-10`}
                   required
                   disabled={loading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg transition-colors duration-150"
                   disabled={loading}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? (
+                    <EyeOff size={16} strokeWidth={1.5} />
+                  ) : (
+                    <Eye size={16} strokeWidth={1.5} />
+                  )}
                 </button>
               </div>
             </div>
@@ -149,12 +170,17 @@ export default function LoginPage() {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 text-[#3b82f6] border-gray-300 rounded"
+                  className="h-4 w-4 rounded border-line-strong accent-brand"
                   disabled={loading}
                 />
-                <span className="text-sm text-gray-600">Remember me</span>
+                <span className="text-sm text-fg-2 font-normal">
+                  Remember me
+                </span>
               </label>
-              <a href="#" className="text-sm text-[#3b82f6] hover:underline">
+              <a
+                href="#"
+                className="text-sm text-brand hover:text-brand-hover transition-colors duration-150"
+              >
                 Forgot password?
               </a>
             </div>
@@ -162,19 +188,19 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white py-2.5 px-4 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-10 w-full rounded-lg bg-brand text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-soft hover:bg-brand-hover active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
             >
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? "Signing in" : "Sign in"}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-500">
-            Don't have an account?{" "}
+          <p className="mt-8 text-sm text-fg-3">
+            No account yet?{" "}
             <Link
               to="/signup"
-              className="text-[#3b82f6] hover:underline font-medium"
+              className="text-brand hover:text-brand-hover transition-colors duration-150"
             >
-              Sign up for free
+              Sign up
             </Link>
           </p>
         </div>

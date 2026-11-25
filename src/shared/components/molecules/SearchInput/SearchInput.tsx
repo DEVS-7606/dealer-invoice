@@ -12,7 +12,7 @@ interface SearchInputProps {
 export function SearchInput({
   value,
   onChange,
-  placeholder = "Search...",
+  placeholder = "Search",
   className = "",
   isSearching = false,
 }: SearchInputProps) {
@@ -20,7 +20,7 @@ export function SearchInput({
     <Input
       icon={
         isSearching ? (
-          <Loader2 size={16} className="animate-spin text-[#3b82f6]" />
+          <Loader2 size={16} className="animate-spin text-brand" />
         ) : (
           <Search size={16} />
         )

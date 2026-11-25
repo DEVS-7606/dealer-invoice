@@ -16,7 +16,7 @@ export default function SettingsPage() {
     { id: "profile" as TabType, label: "Profile", icon: User },
     { id: "business" as TabType, label: "Business", icon: Building2 },
     { id: "notifications" as TabType, label: "Notifications", icon: Bell },
-    { id: "email" as TabType, label: "Email Setup", icon: Mail },
+    { id: "email" as TabType, label: "Email setup", icon: Mail },
   ];
 
   return (
@@ -29,7 +29,7 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar Tabs */}
         <div className="lg:col-span-1">
-          <div className="bg-white border border-[#e5e7eb] rounded-xl p-2">
+          <div className="bg-surface border border-line rounded-xl p-2">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -38,8 +38,8 @@ export default function SettingsPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                     activeTab === tab.id
-                      ? "bg-[#3b82f6] text-white"
-                      : "text-gray-700 hover:bg-gray-50"
+                      ? "bg-brand text-white"
+                      : "text-fg-2 hover:bg-raised"
                   }`}
                 >
                   <Icon size={18} />
@@ -79,20 +79,20 @@ function ProfileSettings({ user }: { user: UserType | null }) {
   };
 
   return (
-    <div className="bg-white border border-[#e5e7eb] rounded-xl p-6">
-      <h2 className="text-lg font-semibold text-[#1f2937] mb-6">
-        Profile Settings
+    <div className="bg-surface border border-line rounded-xl p-6">
+      <h2 className="text-lg font-medium text-fg mb-6">
+        Profile settings
       </h2>
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Personal Information */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Personal Information
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Personal information
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Full Name
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+                Full name
               </label>
               <input
                 type="text"
@@ -100,11 +100,11 @@ function ProfileSettings({ user }: { user: UserType | null }) {
                 onChange={(e) =>
                   setFormData({ ...formData, name: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Email
               </label>
               <input
@@ -113,11 +113,11 @@ function ProfileSettings({ user }: { user: UserType | null }) {
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Phone
               </label>
               <input
@@ -127,7 +127,7 @@ function ProfileSettings({ user }: { user: UserType | null }) {
                   setFormData({ ...formData, phone: e.target.value })
                 }
                 placeholder="+91 98765 43210"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
@@ -135,13 +135,13 @@ function ProfileSettings({ user }: { user: UserType | null }) {
 
         {/* Change Password */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Change Password
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Change password
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Current Password
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+                Current password
               </label>
               <input
                 type="password"
@@ -149,12 +149,12 @@ function ProfileSettings({ user }: { user: UserType | null }) {
                 onChange={(e) =>
                   setFormData({ ...formData, currentPassword: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                New Password
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+                New password
               </label>
               <input
                 type="password"
@@ -162,12 +162,12 @@ function ProfileSettings({ user }: { user: UserType | null }) {
                 onChange={(e) =>
                   setFormData({ ...formData, newPassword: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Confirm New Password
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+                Confirm new password
               </label>
               <input
                 type="password"
@@ -175,20 +175,20 @@ function ProfileSettings({ user }: { user: UserType | null }) {
                 onChange={(e) =>
                   setFormData({ ...formData, confirmPassword: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end pt-4 border-t border-[#e5e7eb]">
+        <div className="flex items-center justify-end pt-4 border-t border-line">
           <button
             type="submit"
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-lg text-sm font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium transition-colors"
           >
             <Save size={16} />
-            Save Changes
+            Save changes
           </button>
         </div>
       </form>
@@ -217,20 +217,20 @@ function BusinessSettings() {
   };
 
   return (
-    <div className="bg-white border border-[#e5e7eb] rounded-xl p-6">
-      <h2 className="text-lg font-semibold text-[#1f2937] mb-6">
-        Business Information
+    <div className="bg-surface border border-line rounded-xl p-6">
+      <h2 className="text-lg font-medium text-fg mb-6">
+        Business information
       </h2>
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Business Details */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Business Details
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Business details
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Business Name
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+                Business name
               </label>
               <input
                 type="text"
@@ -239,11 +239,11 @@ function BusinessSettings() {
                   setFormData({ ...formData, businessName: e.target.value })
                 }
                 placeholder="Your Business Pvt Ltd"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 GSTIN
               </label>
               <input
@@ -253,11 +253,11 @@ function BusinessSettings() {
                   setFormData({ ...formData, gstin: e.target.value })
                 }
                 placeholder="29ABCDE1234F1Z5"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 PAN
               </label>
               <input
@@ -267,7 +267,7 @@ function BusinessSettings() {
                   setFormData({ ...formData, pan: e.target.value })
                 }
                 placeholder="ABCDE1234F"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
@@ -275,13 +275,13 @@ function BusinessSettings() {
 
         {/* Address */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Business Address
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Business address
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Street Address
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+                Street address
               </label>
               <input
                 type="text"
@@ -290,11 +290,11 @@ function BusinessSettings() {
                   setFormData({ ...formData, address: e.target.value })
                 }
                 placeholder="123 Business Street"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 City
               </label>
               <input
@@ -304,11 +304,11 @@ function BusinessSettings() {
                   setFormData({ ...formData, city: e.target.value })
                 }
                 placeholder="Mumbai"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 State
               </label>
               <input
@@ -318,11 +318,11 @@ function BusinessSettings() {
                   setFormData({ ...formData, state: e.target.value })
                 }
                 placeholder="Maharashtra"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Pincode
               </label>
               <input
@@ -332,7 +332,7 @@ function BusinessSettings() {
                   setFormData({ ...formData, pincode: e.target.value })
                 }
                 placeholder="400001"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
@@ -340,12 +340,12 @@ function BusinessSettings() {
 
         {/* Contact */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Contact Information
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Contact information
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Phone
               </label>
               <input
@@ -355,11 +355,11 @@ function BusinessSettings() {
                   setFormData({ ...formData, phone: e.target.value })
                 }
                 placeholder="+91 98765 43210"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-fg-2 mb-1.5">
                 Email
               </label>
               <input
@@ -369,20 +369,20 @@ function BusinessSettings() {
                   setFormData({ ...formData, email: e.target.value })
                 }
                 placeholder="business@example.com"
-                className="w-full px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-sm focus:outline-none focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20"
+                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end pt-4 border-t border-[#e5e7eb]">
+        <div className="flex items-center justify-end pt-4 border-t border-line">
           <button
             type="submit"
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-lg text-sm font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium transition-colors"
           >
             <Save size={16} />
-            Save Changes
+            Save changes
           </button>
         </div>
       </form>
@@ -408,23 +408,23 @@ function NotificationSettings() {
   };
 
   return (
-    <div className="bg-white border border-[#e5e7eb] rounded-xl p-6">
-      <h2 className="text-lg font-semibold text-[#1f2937] mb-6">
-        Notification Preferences
+    <div className="bg-surface border border-line rounded-xl p-6">
+      <h2 className="text-lg font-medium text-fg mb-6">
+        Notification preferences
       </h2>
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Email Notifications */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Email Notifications
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Email notifications
           </h3>
           <div className="space-y-4">
-            <label className="flex items-center justify-between p-4 border border-[#e5e7eb] rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
               <div>
-                <div className="text-sm font-medium text-gray-900">
-                  Enable Email Notifications
+                <div className="text-sm font-medium text-fg">
+                  Enable email notifications
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-fg-3 mt-1">
                   Receive notifications via email
                 </div>
               </div>
@@ -437,7 +437,7 @@ function NotificationSettings() {
                     emailNotifications: e.target.checked,
                   })
                 }
-                className="w-5 h-5 text-[#3b82f6] border-gray-300 rounded focus:ring-[#3b82f6]"
+                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
               />
             </label>
           </div>
@@ -445,16 +445,16 @@ function NotificationSettings() {
 
         {/* Invoice Notifications */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Invoice Notifications
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Invoice notifications
           </h3>
           <div className="space-y-3">
-            <label className="flex items-center justify-between p-4 border border-[#e5e7eb] rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
               <div>
-                <div className="text-sm font-medium text-gray-900">
-                  New Invoice Received
+                <div className="text-sm font-medium text-fg">
+                  New invoice received
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-fg-3 mt-1">
                   Get notified when a new invoice is received
                 </div>
               </div>
@@ -467,15 +467,15 @@ function NotificationSettings() {
                     invoiceReceived: e.target.checked,
                   })
                 }
-                className="w-5 h-5 text-[#3b82f6] border-gray-300 rounded focus:ring-[#3b82f6]"
+                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
               />
             </label>
-            <label className="flex items-center justify-between p-4 border border-[#e5e7eb] rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
               <div>
-                <div className="text-sm font-medium text-gray-900">
-                  Payment Received
+                <div className="text-sm font-medium text-fg">
+                  Payment received
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-fg-3 mt-1">
                   Get notified when a payment is received
                 </div>
               </div>
@@ -488,15 +488,15 @@ function NotificationSettings() {
                     paymentReceived: e.target.checked,
                   })
                 }
-                className="w-5 h-5 text-[#3b82f6] border-gray-300 rounded focus:ring-[#3b82f6]"
+                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
               />
             </label>
-            <label className="flex items-center justify-between p-4 border border-[#e5e7eb] rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
               <div>
-                <div className="text-sm font-medium text-gray-900">
-                  Invoice Overdue
+                <div className="text-sm font-medium text-fg">
+                  Invoice overdue
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-fg-3 mt-1">
                   Get notified when an invoice becomes overdue
                 </div>
               </div>
@@ -506,7 +506,7 @@ function NotificationSettings() {
                 onChange={(e) =>
                   setSettings({ ...settings, invoiceOverdue: e.target.checked })
                 }
-                className="w-5 h-5 text-[#3b82f6] border-gray-300 rounded focus:ring-[#3b82f6]"
+                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
               />
             </label>
           </div>
@@ -514,14 +514,14 @@ function NotificationSettings() {
 
         {/* Reports */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">Reports</h3>
+          <h3 className="text-sm font-medium text-fg mb-4">Reports</h3>
           <div className="space-y-3">
-            <label className="flex items-center justify-between p-4 border border-[#e5e7eb] rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
               <div>
-                <div className="text-sm font-medium text-gray-900">
-                  Weekly Report
+                <div className="text-sm font-medium text-fg">
+                  Weekly report
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-fg-3 mt-1">
                   Receive a weekly summary of your invoices
                 </div>
               </div>
@@ -531,15 +531,15 @@ function NotificationSettings() {
                 onChange={(e) =>
                   setSettings({ ...settings, weeklyReport: e.target.checked })
                 }
-                className="w-5 h-5 text-[#3b82f6] border-gray-300 rounded focus:ring-[#3b82f6]"
+                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
               />
             </label>
-            <label className="flex items-center justify-between p-4 border border-[#e5e7eb] rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
               <div>
-                <div className="text-sm font-medium text-gray-900">
-                  Monthly Report
+                <div className="text-sm font-medium text-fg">
+                  Monthly report
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-fg-3 mt-1">
                   Receive a monthly summary of your invoices
                 </div>
               </div>
@@ -549,20 +549,20 @@ function NotificationSettings() {
                 onChange={(e) =>
                   setSettings({ ...settings, monthlyReport: e.target.checked })
                 }
-                className="w-5 h-5 text-[#3b82f6] border-gray-300 rounded focus:ring-[#3b82f6]"
+                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
               />
             </label>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end pt-4 border-t border-[#e5e7eb]">
+        <div className="flex items-center justify-end pt-4 border-t border-line">
           <button
             type="submit"
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-lg text-sm font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium transition-colors"
           >
             <Save size={16} />
-            Save Preferences
+            Save preferences
           </button>
         </div>
       </form>
@@ -581,29 +581,29 @@ function EmailSettings() {
   };
 
   return (
-    <div className="bg-white border border-[#e5e7eb] rounded-xl p-6">
-      <h2 className="text-lg font-semibold text-[#1f2937] mb-6">
-        Email Forwarding Setup
+    <div className="bg-surface border border-line rounded-xl p-6">
+      <h2 className="text-lg font-medium text-fg mb-6">
+        Email forwarding setup
       </h2>
 
       <div className="space-y-6">
         {/* Forwarding Email */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
-            Your Forwarding Email
+          <h3 className="text-sm font-medium text-fg mb-4">
+            Your forwarding email
           </h3>
-          <div className="flex items-center gap-3 p-4 bg-[#f9fafb] border border-[#e5e7eb] rounded-lg">
-            <Mail size={20} className="text-[#3b82f6] shrink-0" />
-            <span className="flex-1 text-sm font-mono text-gray-700">
+          <div className="flex items-center gap-3 p-4 bg-raised border border-line rounded-lg">
+            <Mail size={20} className="text-brand shrink-0" />
+            <span className="flex-1 text-sm font-mono text-fg-2">
               {FORWARDING_EMAIL}
             </span>
             <button
               onClick={handleCopy}
-              className="flex items-center gap-2 px-3 py-2 bg-white border border-[#e5e7eb] rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-2 px-3 py-2 bg-surface border border-line rounded-lg text-sm font-medium text-fg-2 hover:bg-raised transition-colors"
             >
               {copied ? (
                 <>
-                  <Check size={16} className="text-[#10b981]" />
+                  <Check size={16} className="text-st-paid" />
                   Copied!
                 </>
               ) : (
@@ -614,54 +614,54 @@ function EmailSettings() {
               )}
             </button>
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-fg-3 mt-2">
             Forward your invoice emails to this address for automatic processing
           </p>
         </div>
 
         {/* Instructions */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-4">
+          <h3 className="text-sm font-medium text-fg mb-4">
             How to Set Up
           </h3>
           <div className="space-y-4">
             <div className="flex gap-4">
-              <div className="shrink-0 w-8 h-8 bg-[#3b82f6] text-white rounded-full flex items-center justify-center text-sm font-semibold">
+              <div className="shrink-0 w-8 h-8 bg-brand text-white rounded-full flex items-center justify-center text-sm font-medium">
                 1
               </div>
               <div>
-                <div className="text-sm font-medium text-gray-900 mb-1">
-                  Copy Your Forwarding Email
+                <div className="text-sm font-medium text-fg mb-1">
+                  Copy your forwarding email
                 </div>
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-fg-2">
                   Click the copy button above to copy your unique forwarding
                   email address
                 </div>
               </div>
             </div>
             <div className="flex gap-4">
-              <div className="shrink-0 w-8 h-8 bg-[#3b82f6] text-white rounded-full flex items-center justify-center text-sm font-semibold">
+              <div className="shrink-0 w-8 h-8 bg-brand text-white rounded-full flex items-center justify-center text-sm font-medium">
                 2
               </div>
               <div>
-                <div className="text-sm font-medium text-gray-900 mb-1">
-                  Set Up Email Forwarding
+                <div className="text-sm font-medium text-fg mb-1">
+                  Set up email forwarding
                 </div>
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-fg-2">
                   In your email client (Gmail, Outlook, etc.), set up a filter
                   to automatically forward invoice emails to this address
                 </div>
               </div>
             </div>
             <div className="flex gap-4">
-              <div className="shrink-0 w-8 h-8 bg-[#3b82f6] text-white rounded-full flex items-center justify-center text-sm font-semibold">
+              <div className="shrink-0 w-8 h-8 bg-brand text-white rounded-full flex items-center justify-center text-sm font-medium">
                 3
               </div>
               <div>
-                <div className="text-sm font-medium text-gray-900 mb-1">
-                  Automatic Processing
+                <div className="text-sm font-medium text-fg mb-1">
+                  Automatic processing
                 </div>
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-fg-2">
                   Once set up, all forwarded invoices will be automatically
                   extracted and added to your dashboard
                 </div>
@@ -671,11 +671,11 @@ function EmailSettings() {
         </div>
 
         {/* Gmail Instructions */}
-        <div className="bg-[#eff6ff] border border-[#3b82f6]/20 rounded-lg p-4">
-          <h4 className="text-sm font-semibold text-[#1f2937] mb-2">
-            Gmail Setup Instructions
+        <div className="bg-raised border border-line rounded-lg p-4">
+          <h4 className="text-sm font-medium text-fg mb-2">
+            Gmail setup instructions
           </h4>
-          <ol className="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+          <ol className="text-sm text-fg-2 space-y-1 list-decimal list-inside">
             <li>Open Gmail Settings → Filters and Blocked Addresses</li>
             <li>Click "Create a new filter"</li>
             <li>In "Has the words" field, enter: invoice OR bill</li>

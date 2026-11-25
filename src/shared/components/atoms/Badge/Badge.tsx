@@ -8,19 +8,19 @@ interface BadgeProps {
   className?: string;
 }
 
-const variantStyles: Record<BadgeVariant, string> = {
-  success: 'bg-green-100 text-green-700',
-  warning: 'bg-yellow-100 text-yellow-700',
-  danger: 'bg-red-100 text-red-700',
-  info: 'bg-blue-100 text-blue-700',
-  neutral: 'bg-gray-100 text-gray-700',
+// Status is a quiet dot plus a word. Color carries meaning only.
+const dotStyles: Record<BadgeVariant, string> = {
+  success: 'bg-st-paid',
+  warning: 'bg-st-unpaid',
+  danger: 'bg-st-overdue',
+  info: 'bg-st-review',
+  neutral: 'bg-fg-3',
 };
 
 export function Badge({ variant = 'neutral', children, className = '' }: BadgeProps) {
   return (
-    <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variantStyles[variant]} ${className}`}
-    >
+    <span className={`inline-flex items-center gap-2 text-sm text-fg-2 ${className}`}>
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotStyles[variant]}`} aria-hidden="true" />
       {children}
     </span>
   );

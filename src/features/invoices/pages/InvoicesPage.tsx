@@ -75,7 +75,7 @@ export default function InvoicesPage() {
             icon={<Plus size={16} />}
             onClick={() => setShowAddModal(true)}
           >
-            Add Invoice
+            Add invoice
           </Button>
         }
       />
@@ -89,7 +89,7 @@ export default function InvoicesPage() {
                 setSearchQuery(val);
                 setCurrentPage(1);
               }}
-              placeholder="Search by invoice # or vendor..."
+              placeholder="Search by invoice number or vendor"
               isSearching={isSearching}
             />
           </div>
@@ -103,14 +103,14 @@ export default function InvoicesPage() {
               }}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="All Status" />
+                <SelectValue placeholder="All status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">All status</SelectItem>
                 <SelectItem value="paid">Paid</SelectItem>
                 <SelectItem value="unpaid">Unpaid</SelectItem>
                 <SelectItem value="overdue">Overdue</SelectItem>
-                <SelectItem value="needs_review">Needs Review</SelectItem>
+                <SelectItem value="needs_review">Needs review</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -124,10 +124,10 @@ export default function InvoicesPage() {
               }}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="All Sources" />
+                <SelectValue placeholder="All sources" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Sources</SelectItem>
+                <SelectItem value="all">All sources</SelectItem>
                 <SelectItem value="email">Email</SelectItem>
                 <SelectItem value="manual">Manual</SelectItem>
               </SelectContent>
@@ -143,10 +143,10 @@ export default function InvoicesPage() {
               }}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="All Vendors" />
+                <SelectValue placeholder="All vendors" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Vendors</SelectItem>
+                <SelectItem value="all">All vendors</SelectItem>
                 {vendors.map((vendor) => (
                   <SelectItem key={vendor.id} value={vendor.id}>
                     {vendor.name}
@@ -165,38 +165,38 @@ export default function InvoicesPage() {
       <Card className="overflow-hidden">
         <div className="relative">
           {loading && (
-            <div className="absolute inset-0 bg-white/60 flex items-center justify-center z-10">
+            <div className="absolute inset-0 bg-surface/60 flex items-center justify-center z-10">
               <Spinner size="md" />
             </div>
           )}
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-[#f9fafb] border-b border-[#e5e7eb]">
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr className="bg-raised border-b border-line">
+                  <th className="text-left px-6 py-3 text-xs font-medium text-fg-3">
                     Invoice #
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="text-left px-6 py-3 text-xs font-medium text-fg-3">
                     Vendor
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
+                  <th className="text-left px-6 py-3 text-xs font-medium text-fg-3 hidden md:table-cell">
                     Date
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
-                    Due Date
+                  <th className="text-left px-6 py-3 text-xs font-medium text-fg-3 hidden lg:table-cell">
+                    Due date
                   </th>
-                  <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="text-right px-6 py-3 text-xs font-medium text-fg-3">
                     Amount
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="text-left px-6 py-3 text-xs font-medium text-fg-3">
                     Status
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
+                  <th className="text-left px-6 py-3 text-xs font-medium text-fg-3 hidden sm:table-cell">
                     Source
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e5e7eb]">
+              <tbody className="divide-y divide-line">
                 {invoices.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-6 py-12">
@@ -210,34 +210,34 @@ export default function InvoicesPage() {
                   invoices.map((invoice) => (
                     <tr
                       key={invoice.id}
-                      className="hover:bg-[#f9fafb] transition-colors cursor-pointer"
+                      className="hover:bg-raised transition-colors cursor-pointer"
                     >
                       <td className="px-6 py-4">
                         <Link
                           to={`/invoices/${invoice.id}`}
-                          className="text-sm font-medium text-[#3b82f6] hover:text-[#2563eb]"
+                          className="text-sm font-medium text-brand hover:text-brand-hover"
                         >
                           {invoice.invoice_number}
                         </Link>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-900 max-w-[200px] truncate">
-                        {invoice.vendor?.name || "Unknown Vendor"}
+                      <td className="px-6 py-4 text-sm text-fg max-w-[200px] truncate">
+                        {invoice.vendor?.name || "Unknown vendor"}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500 hidden md:table-cell">
+                      <td className="px-6 py-4 text-sm text-fg-3 hidden md:table-cell">
                         {invoice.invoice_date
                           ? formatDate(invoice.invoice_date)
                           : "-"}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500 hidden lg:table-cell">
+                      <td className="px-6 py-4 text-sm text-fg-3 hidden lg:table-cell">
                         {invoice.due_date ? formatDate(invoice.due_date) : "-"}
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900 text-right">
+                      <td className="px-6 py-4 text-sm font-medium text-fg text-right">
                         {formatCurrency(invoice.total_amount)}
                       </td>
                       <td className="px-6 py-4">
                         <StatusBadge status={invoice.status} />
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500 capitalize hidden sm:table-cell">
+                      <td className="px-6 py-4 text-sm text-fg-3 capitalize hidden sm:table-cell">
                         {invoice.source}
                       </td>
                     </tr>
@@ -249,8 +249,8 @@ export default function InvoicesPage() {
         </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-[#e5e7eb]">
-            <div className="text-sm text-gray-500">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-line">
+            <div className="text-sm text-fg-3">
               Showing {startIndex + 1} to{" "}
               {Math.min(startIndex + ITEMS_PER_PAGE, total)} of {total} invoices
             </div>
@@ -258,7 +258,7 @@ export default function InvoicesPage() {
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-2 border border-[#e5e7eb] rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="p-2 border border-line rounded-lg text-fg-2 hover:bg-raised disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -270,8 +270,8 @@ export default function InvoicesPage() {
                       onClick={() => setCurrentPage(page)}
                       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                         currentPage === page
-                          ? "bg-[#3b82f6] text-white"
-                          : "text-gray-600 hover:bg-gray-100"
+                          ? "bg-brand text-white"
+                          : "text-fg-2 hover:bg-raised"
                       }`}
                     >
                       {page}
@@ -284,7 +284,7 @@ export default function InvoicesPage() {
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
                 }
                 disabled={currentPage === totalPages}
-                className="p-2 border border-[#e5e7eb] rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="p-2 border border-line rounded-lg text-fg-2 hover:bg-raised disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronRight size={16} />
               </button>
