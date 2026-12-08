@@ -1,21 +1,29 @@
 import { useState } from "react";
-import { User, Building2, Bell, Mail, Save, Copy, Check } from "lucide-react";
+import { User, Building2, Mail, Save, Copy, Check } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { authApi } from "@/services/auth.api";
+import { Button } from "@/shared/components/atoms/Button";
+import { Input } from "@/shared/components/atoms/Input";
+import { Spinner } from "@/shared/components/atoms/Spinner";
 import { PageHeader } from "@/shared/components/molecules/PageHeader";
 import type { User as UserType } from "@/types";
 
-const FORWARDING_EMAIL = "invoices@yourdomain.com";
+type TabType = "profile" | "business" | "email";
+type FormStatus = { type: "success" | "error"; text: string } | null;
 
-type TabType = "profile" | "business" | "notifications" | "email";
+const TIMEZONES = Intl.supportedValuesOf("timeZone");
+
+function errorText(err: unknown): string {
+  return err instanceof Error ? err.message : "Something went wrong";
+}
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<TabType>("profile");
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
   const tabs = [
     { id: "profile" as TabType, label: "Profile", icon: User },
     { id: "business" as TabType, label: "Business", icon: Building2 },
-    { id: "notifications" as TabType, label: "Notifications", icon: Bell },
     { id: "email" as TabType, label: "Email setup", icon: Mail },
   ];
 
@@ -52,530 +60,244 @@ export default function SettingsPage() {
 
         {/* Content */}
         <div className="lg:col-span-3">
-          {activeTab === "profile" && <ProfileSettings user={user} />}
-          {activeTab === "business" && <BusinessSettings />}
-          {activeTab === "notifications" && <NotificationSettings />}
-          {activeTab === "email" && <EmailSettings />}
+          {loading || !user ? (
+            <div className="flex justify-center py-12">
+              <Spinner size="lg" />
+            </div>
+          ) : (
+            <>
+              {activeTab === "profile" && (
+                <div className="space-y-6">
+                  <ProfileSettings user={user} />
+                  <PasswordSettings />
+                </div>
+              )}
+              {activeTab === "business" && <BusinessSettings user={user} />}
+              {activeTab === "email" && <EmailSettings user={user} />}
+            </>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-function ProfileSettings({ user }: { user: UserType | null }) {
+function StatusLine({ status }: { status: FormStatus }) {
+  if (!status) return null;
+  return (
+    <p
+      role="status"
+      className={`text-sm ${status.type === "success" ? "text-st-paid" : "text-negative"}`}
+    >
+      {status.text}
+    </p>
+  );
+}
+
+function SettingsCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="bg-surface border border-line rounded-xl p-6">
+      <h2 className="text-lg font-medium text-fg mb-6">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+function FormActions({
+  status,
+  isSaving,
+  label = "Save changes",
+}: {
+  status: FormStatus;
+  isSaving: boolean;
+  label?: string;
+}) {
+  return (
+    <div className="flex items-center justify-end gap-4 pt-4 border-t border-line">
+      <StatusLine status={status} />
+      <Button type="submit" icon={<Save size={16} />} disabled={isSaving}>
+        {isSaving ? "Saving…" : label}
+      </Button>
+    </div>
+  );
+}
+
+function ProfileSettings({ user }: { user: UserType }) {
   const [formData, setFormData] = useState({
-    name: user?.username || "",
-    email: user?.email || "",
-    phone: "",
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+    username: user.username,
+    phone: user.phone_e164 || "",
+    timezone: user.timezone || "",
   });
+  const [status, setStatus] = useState<FormStatus>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Save profile:", formData);
-    // TODO: Implement save functionality
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      await authApi.updateProfile({
+        username: formData.username,
+        phone_e164: formData.phone.replace(/[\s\-()]/g, "") || null,
+        timezone: formData.timezone || null,
+      });
+      setStatus({ type: "success", text: "Profile saved" });
+    } catch (err) {
+      setStatus({ type: "error", text: errorText(err) });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
-    <div className="bg-surface border border-line rounded-xl p-6">
-      <h2 className="text-lg font-medium text-fg mb-6">
-        Profile settings
-      </h2>
+    <SettingsCard title="Profile settings">
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Personal Information */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">
-            Personal information
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Full name
-              </label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Email
-              </label>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Phone
-              </label>
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) =>
-                  setFormData({ ...formData, phone: e.target.value })
-                }
-                placeholder="+91 98765 43210"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            label="Username"
+            required
+            minLength={2}
+            value={formData.username}
+            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+          />
+          <Input label="Email" type="email" value={user.email} disabled />
+          <Input
+            label="Phone"
+            type="tel"
+            value={formData.phone}
+            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+            placeholder="+91 98765 43210"
+          />
+          <Input
+            label="Timezone"
+            list="timezones"
+            value={formData.timezone}
+            onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
+            placeholder="Asia/Kolkata"
+          />
+          <datalist id="timezones">
+            {TIMEZONES.map((tz) => (
+              <option key={tz} value={tz} />
+            ))}
+          </datalist>
         </div>
-
-        {/* Change Password */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">
-            Change password
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Current password
-              </label>
-              <input
-                type="password"
-                value={formData.currentPassword}
-                onChange={(e) =>
-                  setFormData({ ...formData, currentPassword: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                New password
-              </label>
-              <input
-                type="password"
-                value={formData.newPassword}
-                onChange={(e) =>
-                  setFormData({ ...formData, newPassword: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Confirm new password
-              </label>
-              <input
-                type="password"
-                value={formData.confirmPassword}
-                onChange={(e) =>
-                  setFormData({ ...formData, confirmPassword: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center justify-end pt-4 border-t border-line">
-          <button
-            type="submit"
-            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium transition-colors"
-          >
-            <Save size={16} />
-            Save changes
-          </button>
-        </div>
+        <FormActions status={status} isSaving={isSaving} />
       </form>
-    </div>
+    </SettingsCard>
   );
 }
 
-// Business Settings Component
-function BusinessSettings() {
-  const [formData, setFormData] = useState({
-    businessName: "",
-    gstin: "",
-    pan: "",
-    address: "",
-    city: "",
-    state: "",
-    pincode: "",
-    phone: "",
-    email: "",
-  });
+function PasswordSettings() {
+  const empty = { currentPassword: "", newPassword: "", confirmPassword: "" };
+  const [formData, setFormData] = useState(empty);
+  const [status, setStatus] = useState<FormStatus>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Save business:", formData);
-    // TODO: Implement save functionality
+    if (formData.newPassword !== formData.confirmPassword) {
+      setStatus({ type: "error", text: "New passwords don't match" });
+      return;
+    }
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      await authApi.changePassword(formData.currentPassword, formData.newPassword);
+      setFormData(empty);
+      setStatus({ type: "success", text: "Password updated" });
+    } catch (err) {
+      setStatus({ type: "error", text: errorText(err) });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
-    <div className="bg-surface border border-line rounded-xl p-6">
-      <h2 className="text-lg font-medium text-fg mb-6">
-        Business information
-      </h2>
+    <SettingsCard title="Change password">
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Business Details */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">
-            Business details
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Business name
-              </label>
-              <input
-                type="text"
-                value={formData.businessName}
-                onChange={(e) =>
-                  setFormData({ ...formData, businessName: e.target.value })
-                }
-                placeholder="Your Business Pvt Ltd"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                GSTIN
-              </label>
-              <input
-                type="text"
-                value={formData.gstin}
-                onChange={(e) =>
-                  setFormData({ ...formData, gstin: e.target.value })
-                }
-                placeholder="29ABCDE1234F1Z5"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                PAN
-              </label>
-              <input
-                type="text"
-                value={formData.pan}
-                onChange={(e) =>
-                  setFormData({ ...formData, pan: e.target.value })
-                }
-                placeholder="ABCDE1234F"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="md:col-span-2">
+            <Input
+              label="Current password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={formData.currentPassword}
+              onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
+            />
           </div>
+          <Input
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={formData.newPassword}
+            onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
+          />
+          <Input
+            label="Confirm new password"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={formData.confirmPassword}
+            onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+          />
         </div>
-
-        {/* Address */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">
-            Business address
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Street address
-              </label>
-              <input
-                type="text"
-                value={formData.address}
-                onChange={(e) =>
-                  setFormData({ ...formData, address: e.target.value })
-                }
-                placeholder="123 Business Street"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                City
-              </label>
-              <input
-                type="text"
-                value={formData.city}
-                onChange={(e) =>
-                  setFormData({ ...formData, city: e.target.value })
-                }
-                placeholder="Mumbai"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                State
-              </label>
-              <input
-                type="text"
-                value={formData.state}
-                onChange={(e) =>
-                  setFormData({ ...formData, state: e.target.value })
-                }
-                placeholder="Maharashtra"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Pincode
-              </label>
-              <input
-                type="text"
-                value={formData.pincode}
-                onChange={(e) =>
-                  setFormData({ ...formData, pincode: e.target.value })
-                }
-                placeholder="400001"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">
-            Contact information
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Phone
-              </label>
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) =>
-                  setFormData({ ...formData, phone: e.target.value })
-                }
-                placeholder="+91 98765 43210"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Email
-              </label>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                placeholder="business@example.com"
-                className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center justify-end pt-4 border-t border-line">
-          <button
-            type="submit"
-            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium transition-colors"
-          >
-            <Save size={16} />
-            Save changes
-          </button>
-        </div>
+        <FormActions status={status} isSaving={isSaving} label="Update password" />
       </form>
-    </div>
+    </SettingsCard>
   );
 }
 
-// Notification Settings Component
-function NotificationSettings() {
-  const [settings, setSettings] = useState({
-    emailNotifications: true,
-    invoiceReceived: true,
-    paymentReceived: true,
-    invoiceOverdue: true,
-    weeklyReport: false,
-    monthlyReport: true,
-  });
+function BusinessSettings({ user }: { user: UserType }) {
+  const [businessName, setBusinessName] = useState(user.business_name);
+  const [status, setStatus] = useState<FormStatus>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Save notifications:", settings);
-    // TODO: Implement save functionality
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      await authApi.updateProfile({ business_name: businessName });
+      setStatus({ type: "success", text: "Business details saved" });
+    } catch (err) {
+      setStatus({ type: "error", text: errorText(err) });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
-    <div className="bg-surface border border-line rounded-xl p-6">
-      <h2 className="text-lg font-medium text-fg mb-6">
-        Notification preferences
-      </h2>
+    <SettingsCard title="Business information">
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Email Notifications */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">
-            Email notifications
-          </h3>
-          <div className="space-y-4">
-            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
-              <div>
-                <div className="text-sm font-medium text-fg">
-                  Enable email notifications
-                </div>
-                <div className="text-xs text-fg-3 mt-1">
-                  Receive notifications via email
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={settings.emailNotifications}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    emailNotifications: e.target.checked,
-                  })
-                }
-                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
-              />
-            </label>
-          </div>
-        </div>
-
-        {/* Invoice Notifications */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">
-            Invoice notifications
-          </h3>
-          <div className="space-y-3">
-            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
-              <div>
-                <div className="text-sm font-medium text-fg">
-                  New invoice received
-                </div>
-                <div className="text-xs text-fg-3 mt-1">
-                  Get notified when a new invoice is received
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={settings.invoiceReceived}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    invoiceReceived: e.target.checked,
-                  })
-                }
-                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
-              />
-            </label>
-            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
-              <div>
-                <div className="text-sm font-medium text-fg">
-                  Payment received
-                </div>
-                <div className="text-xs text-fg-3 mt-1">
-                  Get notified when a payment is received
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={settings.paymentReceived}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    paymentReceived: e.target.checked,
-                  })
-                }
-                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
-              />
-            </label>
-            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
-              <div>
-                <div className="text-sm font-medium text-fg">
-                  Invoice overdue
-                </div>
-                <div className="text-xs text-fg-3 mt-1">
-                  Get notified when an invoice becomes overdue
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={settings.invoiceOverdue}
-                onChange={(e) =>
-                  setSettings({ ...settings, invoiceOverdue: e.target.checked })
-                }
-                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
-              />
-            </label>
-          </div>
-        </div>
-
-        {/* Reports */}
-        <div>
-          <h3 className="text-sm font-medium text-fg mb-4">Reports</h3>
-          <div className="space-y-3">
-            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
-              <div>
-                <div className="text-sm font-medium text-fg">
-                  Weekly report
-                </div>
-                <div className="text-xs text-fg-3 mt-1">
-                  Receive a weekly summary of your invoices
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={settings.weeklyReport}
-                onChange={(e) =>
-                  setSettings({ ...settings, weeklyReport: e.target.checked })
-                }
-                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
-              />
-            </label>
-            <label className="flex items-center justify-between p-4 border border-line rounded-lg cursor-pointer hover:bg-raised">
-              <div>
-                <div className="text-sm font-medium text-fg">
-                  Monthly report
-                </div>
-                <div className="text-xs text-fg-3 mt-1">
-                  Receive a monthly summary of your invoices
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={settings.monthlyReport}
-                onChange={(e) =>
-                  setSettings({ ...settings, monthlyReport: e.target.checked })
-                }
-                className="w-5 h-5 text-brand border-line-strong rounded focus:ring-brand"
-              />
-            </label>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center justify-end pt-4 border-t border-line">
-          <button
-            type="submit"
-            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium transition-colors"
-          >
-            <Save size={16} />
-            Save preferences
-          </button>
-        </div>
+        <Input
+          label="Business name"
+          value={businessName}
+          onChange={(e) => setBusinessName(e.target.value)}
+          placeholder="Your Business Pvt Ltd"
+        />
+        <p className="text-xs text-fg-3">
+          Used as the sender name on payment reminders you send to vendors.
+        </p>
+        <FormActions status={status} isSaving={isSaving} />
       </form>
-    </div>
+    </SettingsCard>
   );
 }
 
-// Email Settings Component
-function EmailSettings() {
+function EmailSettings({ user }: { user: UserType }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(FORWARDING_EMAIL);
+    navigator.clipboard.writeText(user.forwarding_email);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -595,7 +317,7 @@ function EmailSettings() {
           <div className="flex items-center gap-3 p-4 bg-raised border border-line rounded-lg">
             <Mail size={20} className="text-brand shrink-0" />
             <span className="flex-1 text-sm font-mono text-fg-2">
-              {FORWARDING_EMAIL}
+              {user.forwarding_email}
             </span>
             <button
               onClick={handleCopy}
@@ -662,8 +384,8 @@ function EmailSettings() {
                   Automatic processing
                 </div>
                 <div className="text-sm text-fg-2">
-                  Once set up, all forwarded invoices will be automatically
-                  extracted and added to your dashboard
+                  Invoice PDFs are read automatically. Anything we can't read
+                  is marked "Needs review" for you to check.
                 </div>
               </div>
             </div>

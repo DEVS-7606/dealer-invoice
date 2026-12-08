@@ -80,6 +80,7 @@ export interface UpdateInvoiceRequest {
   status?: InvoiceStatus;
   paid_at?: string;
   payment_reference?: string;
+  duplicate_status?: "none" | "suspected" | "confirmed" | "ignored";
 }
 
 export interface InvoiceFilters {

@@ -137,6 +137,39 @@ export class InvoiceRepository {
     if (error) throw new Error(error.message);
   }
 
+  /** Other invoices of this user that look like the same bill (see InvoiceService.flagDuplicate) */
+  async findDuplicateCandidates(
+    userId: string,
+    excludeId: string,
+    invoiceNumber: string,
+    totalAmount: number,
+  ) {
+    const { data, error } = await supabase
+      .from("invoices")
+      .select("id, vendor_id, invoice_number, total_amount, invoice_date")
+      .eq("user_id", userId)
+      .neq("id", excludeId)
+      .or(`invoice_number.eq."${invoiceNumber.replace(/"/g, "")}",total_amount.eq.${totalAmount}`)
+      .order("created_at", { ascending: true });
+
+    if (error) throw new Error(error.message);
+
+    return data || [];
+  }
+
+  async markOverdue(today: string) {
+    const { data, error } = await supabase
+      .from("invoices")
+      .update({ status: "overdue", updated_at: new Date().toISOString() })
+      .eq("status", "unpaid")
+      .lt("due_date", today)
+      .select("id");
+
+    if (error) throw new Error(error.message);
+
+    return data?.length ?? 0;
+  }
+
   /** Returns raw invoice rows needed for stats calculation — no business logic here */
   async findForStats(userId: string) {
     const { data, error } = await supabase

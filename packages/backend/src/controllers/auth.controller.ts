@@ -44,6 +44,35 @@ export class AuthController {
     }
   }
 
+  async updateProfile(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const authReq = req as AuthenticatedRequest;
+      const user = await authService.updateProfile(authReq.accessToken, req.body);
+      res.json({ data: { user } });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async changePassword(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const authReq = req as AuthenticatedRequest;
+      const { current_password, new_password } = req.body;
+      await authService.changePassword(authReq.accessToken, current_password, new_password);
+      res.json({ data: { message: "Password updated" } });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async logout(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const authReq = req as AuthenticatedRequest;

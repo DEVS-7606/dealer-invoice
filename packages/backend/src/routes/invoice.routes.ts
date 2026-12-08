@@ -42,6 +42,9 @@ router.patch(
   (req: Request, res: Response, next: NextFunction) =>
     invoiceController.update(req, res, next),
 );
+router.post("/:id/reminder", (req: Request, res: Response, next: NextFunction) =>
+  invoiceController.sendReminder(req, res, next),
+);
 router.delete("/:id", (req: Request, res: Response, next: NextFunction) =>
   invoiceController.remove(req, res, next),
 );

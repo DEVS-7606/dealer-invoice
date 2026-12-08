@@ -4,6 +4,8 @@ export interface User {
   business_name: string;
   email: string;
   forwarding_email: string;
+  phone_e164?: string | null;
+  timezone?: string | null;
 }
 
 export interface LoginRequest {
