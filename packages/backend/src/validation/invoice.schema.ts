@@ -45,6 +45,7 @@ export const updateInvoiceSchema = z.object({
   payment_reference: z.string().optional(),
   notes: z.string().optional(),
   items: z.array(invoiceItemSchema).optional(),
+  duplicate_status: z.enum(["none", "suspected", "confirmed", "ignored"]).optional(),
 });
 
 export const invoiceFiltersSchema = z.object({

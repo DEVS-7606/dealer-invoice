@@ -44,6 +44,9 @@ In Vercel Dashboard → Settings → Environment Variables, add:
 | `SUPABASE_ANON_KEY`         | `your_anon_key`                    |
 | `SUPABASE_SERVICE_ROLE_KEY` | `your_service_role_key`            |
 | `FRONTEND_URL`              | `https://your-app.vercel.app`      |
+| `SENDGRID_API_KEY`          | SendGrid API key (Mail Send)       |
+| `EMAIL_FROM`                | A sender verified in SendGrid      |
+| `CRON_SECRET`               | Any long random string             |
 
 Then redeploy (Deployments → Redeploy, disable build cache).
 

@@ -33,24 +33,27 @@
 - [ ] Create SendGrid account
 - [ ] Configure Inbound Parse webhook URL
 - [ ] Point domain MX records to `mx.sendgrid.net`
-- [ ] Build minimal Express endpoint that logs raw SendGrid payload
+- [x] Build minimal Express endpoint that logs raw SendGrid payload
 - [ ] Test with a real forwarded email using ngrok locally
 
 ### Step 3: Build the webhook endpoint (4 hrs)
 
-- [ ] Parse `to` field to extract username → look up user in Supabase
-- [ ] Extract base64 PDF attachments from the payload
-- [ ] Upload PDF to Supabase Storage
-- [ ] Create stub invoice record with `source: "email"` and `file_url`
+- [x] Parse `to` field to extract username → look up user in Supabase
+- [x] Extract base64 PDF attachments from the payload
+- [x] Upload PDF to Supabase Storage
+- [x] Create stub invoice record with `source: "email"` and `file_url`
 
 ### Step 4: Confirmation email (2 hrs)
 
-- [ ] After processing, send user an email: "Invoice received and being processed"
-- [ ] Include link back to dashboard
+- [x] After processing, send user an email: "Invoice received and being processed"
+- [x] Include link back to dashboard
 
 ---
 
 ## Phase 4 — OCR & Auto-Extraction (~11 hrs)
+
+> v1 reads the PDF's embedded text with `unpdf` (no Google Vision). Scanned PDFs land as `needs_review`.
+> Steps 1–2 and the Vision call in Step 3 are only needed if scanned invoices turn out to be common.
 
 ### Step 1: Understand Google Vision API (30 min)
 
@@ -67,29 +70,29 @@
 ### Step 3: Build the OCR service (5 hrs)
 
 - [ ] Function: file URL → Vision API → returns raw text
-- [ ] Regex/rules extractor for: vendor name, invoice number, amount, date, due date
-- [ ] Wire into webhook: email arrives → OCR → populate invoice fields
-- [ ] Set `status: "needs_review"` if confidence is low
-- [ ] Allow user to edit/fix extracted fields (already supported in edit modal)
+- [x] Regex/rules extractor for: invoice number, amount, date, due date, GSTIN (vendor matched by GSTIN or sender email)
+- [x] Wire into webhook: email arrives → OCR → populate invoice fields
+- [x] Set `status: "needs_review"` if confidence is low
+- [x] Allow user to edit/fix extracted fields (already supported in edit modal)
 
 ### Step 4: Duplicate detection (2 hrs)
 
-- [ ] Implement matching logic:
+- [x] Implement matching logic:
   - Same user + same vendor + same invoice_number
   - Same user + same vendor + same total_amount + same invoice_date
   - Same user + same invoice_number + same total_amount
-- [ ] Set `duplicate_status: "suspected"` and link `duplicate_of_invoice_id`
-- [ ] UI warning already exists — just needs the backend logic
+- [x] Set `duplicate_status: "suspected"` and link `duplicate_of_invoice_id`
+- [x] UI warning already exists — just needs the backend logic
 
 ---
 
 ## Phase 5 — Polish & Remaining UI (~4 hrs)
 
-- [ ] Export button on invoices page (CSV download)
-- [ ] Send Reminder button (send email to vendor)
-- [ ] View / Download PDF (from Supabase Storage URL)
-- [ ] Settings page (update business name, username, timezone)
-- [ ] Confirmation email after OCR: "Invoice #123 added!" with dashboard link
+- [x] Export button on invoices page (CSV download)
+- [x] Send Reminder button (send email to vendor)
+- [x] View / Download PDF (from Supabase Storage URL)
+- [x] Settings page (update business name, username, timezone)
+- [x] Confirmation email after OCR: "Invoice #123 added!" with dashboard link
 
 ---
 

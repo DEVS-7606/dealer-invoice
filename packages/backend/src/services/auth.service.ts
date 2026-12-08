@@ -1,5 +1,6 @@
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { buildForwardingEmail } from "../utils/formatters.js";
+import { UnauthorizedError } from "../errors/AppError.js";
 import type { User } from "@invoice-management/shared";
 
 const authRepository = new AuthRepository();
@@ -50,15 +51,45 @@ export class AuthService {
     const supabaseUser = await authRepository.getUser(accessToken);
     const profile = await authRepository.getProfile(supabaseUser.id);
 
-    const user: User = {
-      id: supabaseUser.id,
-      username: profile?.username || supabaseUser.email?.split("@")[0] || "",
-      business_name: profile?.business_name || "",
-      email: supabaseUser.email || "",
-      forwarding_email: buildForwardingEmail(supabaseUser.id),
+    return {
+      user: this.toUser(supabaseUser.id, supabaseUser.email || "", profile),
+      authenticated: true,
     };
+  }
 
-    return { user, authenticated: true };
+  async updateProfile(
+    accessToken: string,
+    updates: Partial<Pick<User, "username" | "business_name" | "phone_e164" | "timezone">>,
+  ) {
+    const supabaseUser = await authRepository.getUser(accessToken);
+    const profile = await authRepository.updateProfile(supabaseUser.id, updates);
+    return this.toUser(supabaseUser.id, supabaseUser.email || "", profile);
+  }
+
+  async changePassword(accessToken: string, currentPassword: string, newPassword: string) {
+    const supabaseUser = await authRepository.getUser(accessToken);
+    try {
+      await authRepository.signInWithPassword(supabaseUser.email || "", currentPassword);
+    } catch {
+      throw new UnauthorizedError("Current password is incorrect");
+    }
+    await authRepository.updatePassword(supabaseUser.id, newPassword);
+  }
+
+  private toUser(
+    id: string,
+    email: string,
+    profile: Record<string, string | null> | null,
+  ): User {
+    return {
+      id,
+      username: profile?.username || email.split("@")[0] || "",
+      business_name: profile?.business_name || "",
+      email,
+      forwarding_email: buildForwardingEmail(id),
+      phone_e164: profile?.phone_e164 ?? null,
+      timezone: profile?.timezone ?? null,
+    };
   }
 
   async logout(accessToken: string) {

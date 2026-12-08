@@ -1,4 +1,14 @@
+import { env } from "../config/env.js";
 import { supabase } from "../config/supabase.js";
+import { sendEmail } from "./email.service.js";
+import {
+  extractFields,
+  extractPdfText,
+  type ExtractedFields,
+} from "./extraction.service.js";
+import { InvoiceService } from "./invoice.service.js";
+
+const invoiceService = new InvoiceService();
 
 interface InboundEmailPayload {
   to: string;
@@ -7,6 +17,18 @@ interface InboundEmailPayload {
   text: string;
   attachmentCount: number;
   files: Express.Multer.File[];
+}
+
+interface VendorMatch {
+  id: string;
+  default_payment_terms_days: number | null;
+}
+
+function addDays(date: string | undefined, days: number | null | undefined) {
+  if (!date || days == null) return null;
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }
 
 interface ProcessResult {
@@ -21,9 +43,9 @@ export class WebhookService {
    * Flow:
    * 1. Parse the "to" address to find which user this email belongs to
    * 2. Upload any PDF attachments to Supabase Storage
-   * 3. Create a stub invoice record with source = "email"
-   *
-   * OCR extraction will be added in Phase 4.
+   * 3. Read the PDF text and extract invoice fields + match the vendor
+   * 4. Create the invoice (needs_review unless number, total and vendor were found)
+   * 5. Flag duplicates and email the user a confirmation
    */
   async processInboundEmail(
     payload: InboundEmailPayload,
@@ -52,15 +74,33 @@ export class WebhookService {
     const file = pdfFiles[0];
     const fileUrl = await this.uploadToStorage(userId, file);
 
-    // Step 4: Create a stub invoice record
-    const invoice = await this.createStubInvoice({
+    // Step 4: Extract fields from the PDF text (empty for scanned PDFs)
+    const text = await extractPdfText(file.buffer).catch((err: Error) => {
+      console.warn("[Webhook] PDF text extraction failed:", err.message);
+      return "";
+    });
+    const fields = extractFields(text);
+    const senderEmail = this.extractEmailAddress(payload.from);
+    const vendor = await this.matchVendor(userId, fields.gstins, senderEmail);
+
+    // Step 5: Create the invoice, then flag duplicates
+    const created = await this.createInvoice({
       userId,
       fileUrl,
-      senderEmail: this.extractEmailAddress(payload.from),
+      senderEmail,
       subject: payload.subject,
+      text,
+      fields,
+      vendor,
     });
+    const invoice = await invoiceService.flagDuplicate(created);
 
     console.log("[Webhook] Invoice created:", invoice.id);
+
+    // Step 6: Confirmation email (never fails the webhook)
+    await this.sendConfirmation(userId, invoice).catch((err: Error) =>
+      console.error("[Webhook] Confirmation email failed:", err.message),
+    );
 
     return { invoiceId: invoice.id, status: "created" };
   }
@@ -68,10 +108,10 @@ export class WebhookService {
   /**
    * Parse the "to" field to extract the user identifier.
    *
-   * The forwarding email format is: invoices-{userId8chars}@delerinvoice.co.in
+   * The forwarding email format is: invoices-{userId8chars}@dealerinvoice.co.in
    * The "to" field from SendGrid might look like:
-   *   "User Name <invoices-abc12345@delerinvoice.co.in>"
-   *   or just "invoices-abc12345@delerinvoice.co.in"
+   *   "User Name <invoices-abc12345@dealerinvoice.co.in>"
+   *   or just "invoices-abc12345@dealerinvoice.co.in"
    */
   private async resolveUserFromEmail(toField: string): Promise<string | null> {
     // Extract the email address from the "to" field
@@ -135,37 +175,67 @@ export class WebhookService {
   }
 
   /**
-   * Create a stub invoice record from an email.
-   * Status is "needs_review" because OCR hasn't run yet.
-   * The invoice_number is a placeholder until OCR extracts the real one.
+   * Vendor matching order (docs/data-model.md): GSTIN exact, then sender email.
    */
-  private async createStubInvoice(params: {
+  private async matchVendor(
+    userId: string,
+    gstins: string[],
+    senderEmail: string,
+  ): Promise<VendorMatch | null> {
+    const { data: vendors, error } = await supabase
+      .from("vendors")
+      .select("id, gstin, email, default_payment_terms_days")
+      .eq("user_id", userId);
+
+    if (error || !vendors) return null;
+
+    const byGstin = vendors.find((v) => v.gstin && gstins.includes(v.gstin.toUpperCase()));
+    const byEmail = vendors.find(
+      (v) => v.email && v.email.toLowerCase() === senderEmail.toLowerCase(),
+    );
+    return byGstin ?? byEmail ?? null;
+  }
+
+  /**
+   * Insert the email invoice. It is ready ("unpaid") only when the invoice
+   * number, total and vendor were all found; otherwise the user reviews it.
+   */
+  private async createInvoice(params: {
     userId: string;
     fileUrl: string;
     senderEmail: string;
     subject: string;
-  }): Promise<{ id: string }> {
-    const { userId, fileUrl, senderEmail, subject } = params;
-
-    // Generate a temporary invoice number
-    const tempNumber = `EMAIL-${Date.now().toString(36).toUpperCase()}`;
+    text: string;
+    fields: ExtractedFields;
+    vendor: VendorMatch | null;
+  }) {
+    const { userId, fileUrl, senderEmail, subject, text, fields, vendor } = params;
+    const isComplete = Boolean(fields.invoice_number && fields.total_amount && vendor);
 
     const { data, error } = await supabase
       .from("invoices")
       .insert({
         user_id: userId,
-        invoice_number: tempNumber,
-        total_amount: 0,
-        status: "needs_review",
+        vendor_id: vendor?.id ?? null,
+        // Temporary number when none was found; the user fixes it in review
+        invoice_number:
+          fields.invoice_number ?? `EMAIL-${Date.now().toString(36).toUpperCase()}`,
+        invoice_date: fields.invoice_date ?? null,
+        due_date:
+          fields.due_date ?? addDays(fields.invoice_date, vendor?.default_payment_terms_days),
+        total_amount: fields.total_amount ?? 0,
+        status: isComplete ? "unpaid" : "needs_review",
         source: "email",
         file_url: fileUrl,
+        raw_ocr_text: text || null,
         extracted_fields: {
+          ...fields,
           sender_email: senderEmail,
           email_subject: subject,
-          processing_status: "pending_ocr",
+          processing_status: text ? "extracted" : "no_text",
         },
       })
-      .select("id")
+      .select("*")
       .single();
 
     if (error) {
@@ -173,6 +243,32 @@ export class WebhookService {
     }
 
     return data;
+  }
+
+  private async sendConfirmation(
+    userId: string,
+    invoice: { id: string; invoice_number: string; status: string; duplicate_status: string },
+  ) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("email")
+      .eq("id", userId)
+      .single();
+    if (!profile?.email) return;
+
+    const link = `${env.frontendUrl}/invoices/${invoice.id}`;
+    const notes = [
+      invoice.status === "needs_review" &&
+        "Some details could not be read automatically. Please review them.",
+      invoice.duplicate_status === "suspected" &&
+        "This looks like a duplicate of an invoice you already have.",
+    ].filter(Boolean);
+
+    await sendEmail({
+      to: profile.email,
+      subject: `Invoice ${invoice.invoice_number} added`,
+      text: [`Your invoice ${invoice.invoice_number} has been added.`, ...notes, "", `View it: ${link}`].join("\n"),
+    });
   }
 
   /**

@@ -8,6 +8,8 @@ import type {
   UpdateInvoiceRequest,
 } from '@/types';
 
+const EXPORT_PAGE_SIZE = 100; // backend max limit
+
 export const invoiceApi = {
   async getAll(filters: InvoiceFilters = {}): Promise<PaginatedInvoices> {
     const params: Record<string, string> = {};
@@ -38,6 +40,20 @@ export const invoiceApi = {
 
   async remove(id: string): Promise<void> {
     await apiClient.delete(`/invoices/${id}`);
+  },
+
+  /** Every invoice matching the filters, fetched page by page (for CSV export). */
+  async getAllPages(filters: InvoiceFilters = {}): Promise<InvoiceWithVendor[]> {
+    const all: InvoiceWithVendor[] = [];
+    for (let page = 1; ; page++) {
+      const result = await this.getAll({ ...filters, page, limit: EXPORT_PAGE_SIZE });
+      all.push(...result.invoices);
+      if (page >= result.totalPages) return all;
+    }
+  },
+
+  async sendReminder(id: string): Promise<void> {
+    await apiClient.post(`/invoices/${id}/reminder`, {});
   },
 
   async getStats(): Promise<DashboardStats> {

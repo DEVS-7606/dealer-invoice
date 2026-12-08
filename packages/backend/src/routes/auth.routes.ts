@@ -7,7 +7,12 @@ import {
 import { AuthController } from "../controllers/auth.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
-import { loginSchema, signupSchema } from "../validation/auth.schema.js";
+import {
+  changePasswordSchema,
+  loginSchema,
+  signupSchema,
+  updateProfileSchema,
+} from "../validation/auth.schema.js";
 
 const router = Router();
 const authController = new AuthController();
@@ -29,6 +34,20 @@ router.get(
   authMiddleware,
   (req: Request, res: Response, next: NextFunction) =>
     authController.getSession(req, res, next),
+);
+router.patch(
+  "/profile",
+  authMiddleware,
+  validate(updateProfileSchema),
+  (req: Request, res: Response, next: NextFunction) =>
+    authController.updateProfile(req, res, next),
+);
+router.post(
+  "/password",
+  authMiddleware,
+  validate(changePasswordSchema),
+  (req: Request, res: Response, next: NextFunction) =>
+    authController.changePassword(req, res, next),
 );
 router.post(
   "/logout",

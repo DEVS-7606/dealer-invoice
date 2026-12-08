@@ -1,6 +1,7 @@
 import { AddInvoiceModal } from "@/features/invoices/components/AddInvoiceModal";
 import { useInvoices } from "@/hooks/useInvoices";
 import { useVendors } from "@/hooks/useVendors";
+import { invoiceApi } from "@/services/invoice.api";
 import { Button } from "@/shared/components/atoms/Button";
 import { Card } from "@/shared/components/atoms/Card";
 import { EmptyState } from "@/shared/components/atoms/EmptyState";
@@ -16,7 +17,7 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import type { InvoiceSource, InvoiceStatus } from "@/types";
-import { formatCurrency, formatDate } from "@/utils/formatters";
+import { downloadFile, formatCurrency, formatDate, toCsv } from "@/utils/formatters";
 import { ChevronLeft, ChevronRight, Download, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -36,14 +37,41 @@ export default function InvoicesPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
 
-  const { invoices, total, loading, isSearching, refetch } = useInvoices({
+  const [isExporting, setIsExporting] = useState(false);
+
+  const filters = {
     search: searchQuery || undefined,
     status: statusFilter === "all" ? undefined : statusFilter,
     source: sourceFilter === "all" ? undefined : sourceFilter,
     vendor_id: vendorFilter === "all" ? undefined : vendorFilter,
+  };
+
+  const { invoices, total, loading, isSearching, refetch } = useInvoices({
+    ...filters,
     page: currentPage,
     limit: ITEMS_PER_PAGE,
   });
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      const rows = await invoiceApi.getAllPages(filters);
+      const csv = toCsv([
+        ["Invoice #", "Vendor", "GSTIN", "Invoice date", "Due date", "Subtotal", "Tax", "Total", "Currency", "Status", "Paid at", "Payment reference", "Source"],
+        ...rows.map((inv) => [
+          inv.invoice_number, inv.vendor?.name, inv.vendor?.gstin, inv.invoice_date, inv.due_date,
+          inv.subtotal, inv.tax_total, inv.total_amount, inv.currency, inv.status,
+          inv.paid_at, inv.payment_reference, inv.source,
+        ]),
+      ]);
+      downloadFile(csv, `invoices-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
+    } catch (err) {
+      console.error("Export failed:", err);
+      alert("Export failed. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const { vendors } = useVendors();
 
@@ -156,8 +184,13 @@ export default function InvoicesPage() {
             </Select>
           </div>
 
-          <Button variant="secondary" icon={<Download size={16} />}>
-            Export
+          <Button
+            variant="secondary"
+            icon={<Download size={16} />}
+            onClick={handleExport}
+            disabled={isExporting || total === 0}
+          >
+            {isExporting ? "Exporting…" : "Export"}
           </Button>
         </div>
       </Card>

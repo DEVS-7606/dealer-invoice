@@ -93,4 +93,32 @@ export class AuthRepository {
 
     return data;
   }
+
+  async updateProfile(userId: string, updates: Record<string, unknown>) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({ ...updates, updated_at: new Date().toISOString() })
+      .eq("id", userId)
+      .select("*")
+      .single();
+
+    if (error?.code === "23505") {
+      throw new AppError(409, "USERNAME_TAKEN", "That username is already taken");
+    }
+    if (error) {
+      throw new AppError(500, "PROFILE_UPDATE_ERROR", error.message);
+    }
+
+    return data;
+  }
+
+  async updatePassword(userId: string, password: string) {
+    const { error } = await supabase.auth.admin.updateUserById(userId, {
+      password,
+    });
+
+    if (error) {
+      throw mapAuthError(error.message, error.code);
+    }
+  }
 }

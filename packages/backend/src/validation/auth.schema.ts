@@ -14,3 +14,21 @@ export const signupSchema = z.object({
     .min(2, "Username must be at least 2 characters")
     .optional(),
 });
+
+export const updateProfileSchema = z
+  .object({
+    username: z.string().trim().min(2, "Username must be at least 2 characters"),
+    business_name: z.string().trim(),
+    phone_e164: z
+      .string()
+      .regex(/^\+[1-9]\d{6,14}$/, "Phone must be in international format, e.g. +919876543210")
+      .nullable(),
+    timezone: z.string().nullable(),
+  })
+  .partial()
+  .strict();
+
+export const changePasswordSchema = z.object({
+  current_password: z.string().min(1, "Current password is required"),
+  new_password: z.string().min(8, "Password must be at least 8 characters"),
+});

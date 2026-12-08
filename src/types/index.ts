@@ -5,6 +5,8 @@ export interface User {
   business_name: string;
   email: string;
   forwarding_email: string;
+  phone_e164?: string | null;
+  timezone?: string | null;
 }
 
 export interface AuthResponse {
@@ -145,6 +147,7 @@ export interface UpdateInvoiceRequest {
   status?: InvoiceStatus;
   paid_at?: string;
   payment_reference?: string;
+  duplicate_status?: "none" | "suspected" | "confirmed" | "ignored";
 }
 
 export interface InvoiceFilters {

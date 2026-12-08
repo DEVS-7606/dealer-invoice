@@ -6,11 +6,6 @@ import { Card, CardContent } from "@/shared/components/atoms/Card";
 import { EmptyState } from "@/shared/components/atoms/EmptyState";
 import { Spinner } from "@/shared/components/atoms/Spinner";
 import { StatusBadge } from "@/shared/components/molecules/StatusBadge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/shared/components/ui/tooltip";
 import { formatCurrency, formatDate } from "@/utils/formatters";
 import {
   AlertTriangle,
@@ -34,6 +29,7 @@ export default function InvoiceDetailPage() {
   const navigate = useNavigate();
   const { invoice, loading, error, refetch } = useInvoiceDetail(id);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [isSendingReminder, setIsSendingReminder] = useState(false);
 
   const handleDelete = async () => {
     if (!id || !confirm("Are you sure you want to delete this invoice?"))
@@ -56,6 +52,29 @@ export default function InvoiceDetailPage() {
       refetch();
     } catch (err) {
       console.error("Failed to mark as paid:", err);
+    }
+  };
+
+  const handleSendReminder = async () => {
+    if (!id) return;
+    setIsSendingReminder(true);
+    try {
+      await invoiceApi.sendReminder(id);
+      alert(`Reminder sent to ${invoice?.vendor?.email}`);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to send reminder");
+    } finally {
+      setIsSendingReminder(false);
+    }
+  };
+
+  const handleNotDuplicate = async () => {
+    if (!id) return;
+    try {
+      await invoiceApi.update(id, { duplicate_status: "ignored" });
+      refetch();
+    } catch (err) {
+      console.error("Failed to update duplicate status:", err);
     }
   };
 
@@ -111,20 +130,14 @@ export default function InvoiceDetailPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span>
-                  <Button
-                    variant="secondary"
-                    icon={<Download size={16} />}
-                    disabled
-                  >
-                    Download
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>Coming soon</TooltipContent>
-            </Tooltip>
+            {invoice.file_url && (
+              // Supabase Storage serves the file as an attachment with ?download
+              <a href={`${invoice.file_url}?download=`}>
+                <Button variant="secondary" icon={<Download size={16} />}>
+                  Download
+                </Button>
+              </a>
+            )}
             <Button
               variant="secondary"
               icon={<Edit size={16} />}
@@ -385,50 +398,62 @@ export default function InvoiceDetailPage() {
                     Mark as Paid
                   </Button>
                 )}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="w-full">
-                      <Button
-                        variant="secondary"
-                        icon={<Mail size={16} />}
-                        className="w-full justify-center"
-                        disabled
-                      >
-                        Send reminder
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>Coming soon</TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="w-full">
-                      <Button
-                        variant="secondary"
-                        icon={<FileText size={16} />}
-                        className="w-full justify-center"
-                        disabled
-                      >
-                        View PDF
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>Coming soon</TooltipContent>
-                </Tooltip>
+                {invoice.status !== "paid" && (
+                  <Button
+                    variant="secondary"
+                    icon={<Mail size={16} />}
+                    className="w-full justify-center"
+                    onClick={handleSendReminder}
+                    disabled={!invoice.vendor?.email || isSendingReminder}
+                    title={
+                      invoice.vendor?.email
+                        ? `Email ${invoice.vendor.email}`
+                        : "Add an email address to this vendor first"
+                    }
+                  >
+                    {isSendingReminder ? "Sending…" : "Send reminder"}
+                  </Button>
+                )}
+                {invoice.file_url && (
+                  <a
+                    href={invoice.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    <Button
+                      variant="secondary"
+                      icon={<FileText size={16} />}
+                      className="w-full justify-center"
+                    >
+                      View PDF
+                    </Button>
+                  </a>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {invoice.duplicate_status === "duplicate" &&
+          {invoice.duplicate_status === "suspected" &&
             invoice.duplicate_of_invoice_id && (
               <div className="bg-st-unpaid/5 border border-st-unpaid/20 rounded-xl p-6">
                 <h3 className="text-sm font-medium text-st-unpaid mb-2 flex items-center gap-2">
                   <AlertTriangle size={16} />
                   Possible duplicate
                 </h3>
-                <p className="text-xs text-fg-2">
-                  This invoice may be a duplicate of another invoice.
+                <p className="text-xs text-fg-2 mb-3">
+                  This invoice looks like{" "}
+                  <Link
+                    to={`/invoices/${invoice.duplicate_of_invoice_id}`}
+                    className="text-brand hover:underline"
+                  >
+                    an invoice you already have
+                  </Link>
+                  .
                 </p>
+                <Button variant="secondary" size="sm" onClick={handleNotDuplicate}>
+                  Not a duplicate
+                </Button>
               </div>
             )}
         </div>

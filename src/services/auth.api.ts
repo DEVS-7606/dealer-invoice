@@ -28,6 +28,20 @@ export const authApi = {
     return apiClient.get<SessionResponse>('/auth/session');
   },
 
+  async updateProfile(
+    updates: Partial<Pick<User, 'username' | 'business_name' | 'phone_e164' | 'timezone'>>
+  ): Promise<User> {
+    const result = await apiClient.patch<{ user: User }>('/auth/profile', updates);
+    return result.user;
+  },
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await apiClient.post('/auth/password', {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  },
+
   async logout(): Promise<void> {
     await apiClient.post<{ message: string }>('/auth/logout', {});
     apiClient.clearToken();
