@@ -21,14 +21,15 @@ export async function authMiddleware(
   const token = authHeader.slice(7);
 
   try {
-    const { data, error } = await supabase.auth.getUser(token);
+    // Verifies locally against cached JWKS with asymmetric signing keys; falls back to an Auth server call otherwise
+    const { data, error } = await supabase.auth.getClaims(token);
 
-    if (error || !data.user) {
+    if (error || !data?.claims.sub) {
       res.status(401).json({ error: 'Unauthorized', message: 'Invalid token' });
       return;
     }
 
-    (req as AuthenticatedRequest).userId = data.user.id;
+    (req as AuthenticatedRequest).userId = data.claims.sub;
     (req as AuthenticatedRequest).accessToken = token;
     next();
   } catch {
