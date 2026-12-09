@@ -13,6 +13,8 @@ export interface ExtractedFields {
   items: ExtractedItem[];
   gstins: string[];
   vendor_name?: string;
+  /** Seller's GSTIN (gstins may also hold the buyer's); Gemini only */
+  vendor_gstin?: string;
   /** Product table exactly as printed (vendor-specific headers); Gemini only */
   table?: { columns: string[]; rows: string[][] };
   /** false when the numbers don't add up; the invoice then needs review */

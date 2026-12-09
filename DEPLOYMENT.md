@@ -48,6 +48,7 @@ In Vercel Dashboard → Settings → Environment Variables, add:
 | `EMAIL_FROM`                | Address on a domain verified in Resend |
 | `CRON_SECRET`               | Any long random string             |
 | `GEMINI_API_KEY`            | Google AI Studio key (billed project for real invoices) |
+| `INBOUND_WEBHOOK_AUTH`      | `user:password`; also put it in the SendGrid Inbound Parse URL as `https://user:password@your-domain/api/webhook/email`. Without it, production rejects all inbound email |
 
 Then redeploy (Deployments → Redeploy, disable build cache).
 

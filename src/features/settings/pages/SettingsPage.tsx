@@ -284,9 +284,6 @@ function BusinessSettings({ user }: { user: UserType }) {
           onChange={(e) => setBusinessName(e.target.value)}
           placeholder="Your Business Pvt Ltd"
         />
-        <p className="text-xs text-fg-3">
-          Used as the sender name on payment reminders you send to vendors.
-        </p>
         <FormActions status={status} isSaving={isSaving} />
       </form>
     </SettingsCard>
@@ -384,7 +381,7 @@ function EmailSettings({ user }: { user: UserType }) {
                   Automatic processing
                 </div>
                 <div className="text-sm text-fg-2">
-                  Invoice PDFs are read automatically. Anything we can't read
+                  Invoice PDFs and photos are read automatically. Anything we can't read
                   is marked "Needs review" for you to check.
                 </div>
               </div>
@@ -398,8 +395,9 @@ function EmailSettings({ user }: { user: UserType }) {
             Gmail setup instructions
           </h4>
           <ol className="text-sm text-fg-2 space-y-1 list-decimal list-inside">
-            <li>Open Gmail Settings → Filters and Blocked Addresses</li>
-            <li>Click "Create a new filter"</li>
+            <li>Open Gmail Settings → Forwarding and POP/IMAP → "Add a forwarding address"</li>
+            <li>Paste your forwarding email. We'll email you Gmail's confirmation code within a minute; enter it there</li>
+            <li>Go to Filters and Blocked Addresses → "Create a new filter"</li>
             <li>In "Has the words" field, enter: invoice OR bill</li>
             <li>Click "Create filter"</li>
             <li>Check "Forward it to" and paste your forwarding email</li>

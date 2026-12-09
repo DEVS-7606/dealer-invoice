@@ -52,10 +52,6 @@ export const invoiceApi = {
     }
   },
 
-  async sendReminder(id: string): Promise<void> {
-    await apiClient.post(`/invoices/${id}/reminder`, {});
-  },
-
   async getStats(): Promise<DashboardStats> {
     return apiClient.get<DashboardStats>('/invoices/stats');
   },

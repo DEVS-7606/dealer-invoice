@@ -7,6 +7,7 @@ const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const PROMPT = `Extract the data from this Indian GST invoice.
 Rules:
 - Return null for anything not printed on the invoice. Never guess.
+- If the document is not an invoice or bill (a logo, photo, letter), return null for every field and empty arrays.
 - Dates as YYYY-MM-DD. Amounts as plain numbers (no commas or currency).
 - vendor_gstin is the seller's GSTIN; buyer_gstin is the "Bill To" party's.
 - columns: the product table's column headers exactly as printed, left to right.
@@ -112,12 +113,16 @@ export function normalizeGeminiResult(raw: Raw): ExtractedFields {
       .map((g) => str(g)?.toUpperCase())
       .filter((g): g is string => !!g && GSTIN.test(g)),
     vendor_name: str(raw.vendor_name),
+    vendor_gstin: [str(raw.vendor_gstin)?.toUpperCase()].find((g) => !!g && GSTIN.test(g)),
     verified: checks.every(Boolean),
   };
 }
 
 /** Returns null when Gemini isn't configured; throws on API/parse errors. */
-export async function extractWithGemini(pdf: Buffer): Promise<ExtractedFields | null> {
+export async function extractWithGemini(
+  file: Buffer,
+  mimeType = "application/pdf",
+): Promise<ExtractedFields | null> {
   if (!env.geminiApiKey) return null;
 
   const response = await fetch(
@@ -131,7 +136,7 @@ export async function extractWithGemini(pdf: Buffer): Promise<ExtractedFields | 
         contents: [
           {
             parts: [
-              { inline_data: { mime_type: "application/pdf", data: pdf.toString("base64") } },
+              { inline_data: { mime_type: mimeType, data: file.toString("base64") } },
               { text: PROMPT },
             ],
           },
