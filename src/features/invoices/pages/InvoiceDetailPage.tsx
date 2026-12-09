@@ -4,6 +4,8 @@ import { invoiceApi } from "@/services/invoice.api";
 import { Button } from "@/shared/components/atoms/Button";
 import { Card, CardContent } from "@/shared/components/atoms/Card";
 import { EmptyState } from "@/shared/components/atoms/EmptyState";
+import { Input } from "@/shared/components/atoms/Input";
+import { Modal } from "@/shared/components/atoms/Modal";
 import { Spinner } from "@/shared/components/atoms/Spinner";
 import { StatusBadge } from "@/shared/components/molecules/StatusBadge";
 import { formatCurrency, formatDate } from "@/utils/formatters";
@@ -31,7 +33,8 @@ export default function InvoiceDetailPage() {
   const navigate = useNavigate();
   const { invoice, loading, error, refetch } = useInvoiceDetail(id);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [isSendingReminder, setIsSendingReminder] = useState(false);
+  const [payment, setPayment] = useState<{ date: string; reference: string } | null>(null);
+  const [isSavingPayment, setIsSavingPayment] = useState(false);
 
   const handleDelete = async () => {
     if (!id || !confirm("Are you sure you want to delete this invoice?"))
@@ -44,29 +47,22 @@ export default function InvoiceDetailPage() {
     }
   };
 
-  const handleMarkPaid = async () => {
-    if (!id) return;
+  const handleMarkPaid = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!id || !payment) return;
+    setIsSavingPayment(true);
     try {
       await invoiceApi.update(id, {
         status: "paid",
-        paid_at: new Date().toISOString(),
+        paid_at: new Date(`${payment.date}T00:00:00`).toISOString(),
+        ...(payment.reference.trim() && { payment_reference: payment.reference.trim() }),
       });
+      setPayment(null);
       refetch();
     } catch (err) {
-      console.error("Failed to mark as paid:", err);
-    }
-  };
-
-  const handleSendReminder = async () => {
-    if (!id) return;
-    setIsSendingReminder(true);
-    try {
-      await invoiceApi.sendReminder(id);
-      alert(`Reminder sent to ${invoice?.vendor?.email}`);
-    } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to send reminder");
+      alert(err instanceof Error ? err.message : "Failed to mark as paid");
     } finally {
-      setIsSendingReminder(false);
+      setIsSavingPayment(false);
     }
   };
 
@@ -372,7 +368,7 @@ export default function InvoiceDetailPage() {
             <div className="bg-st-paid/5 border border-st-paid/20 rounded-xl p-6">
               <h3 className="text-sm font-medium text-st-paid mb-4 flex items-center gap-2">
                 <CheckCircle size={16} />
-                Payment received
+                Paid
               </h3>
               <div className="space-y-3">
                 {invoice.paid_at && (
@@ -417,7 +413,7 @@ export default function InvoiceDetailPage() {
                     <div className="w-2 h-2 rounded-full bg-st-paid mt-1.5 shrink-0" />
                     <div>
                       <div className="text-sm font-medium text-fg">
-                        Payment received
+                        Marked as paid
                       </div>
                       <div className="text-xs text-fg-3">
                         {formatDate(invoice.paid_at)}
@@ -450,26 +446,12 @@ export default function InvoiceDetailPage() {
                   <Button
                     variant="primary"
                     icon={<CheckCircle size={16} />}
-                    onClick={handleMarkPaid}
+                    onClick={() =>
+                      setPayment({ date: new Date().toLocaleDateString("en-CA"), reference: "" })
+                    }
                     className="w-full justify-center bg-st-paid hover:bg-st-paid/90"
                   >
                     Mark as Paid
-                  </Button>
-                )}
-                {invoice.status !== "paid" && (
-                  <Button
-                    variant="secondary"
-                    icon={<Mail size={16} />}
-                    className="w-full justify-center"
-                    onClick={handleSendReminder}
-                    disabled={!invoice.vendor?.email || isSendingReminder}
-                    title={
-                      invoice.vendor?.email
-                        ? `Email ${invoice.vendor.email}`
-                        : "Add an email address to this vendor first"
-                    }
-                  >
-                    {isSendingReminder ? "Sending…" : "Send reminder"}
                   </Button>
                 )}
                 {invoice.file_url && (
@@ -516,6 +498,34 @@ export default function InvoiceDetailPage() {
             )}
         </div>
       </div>
+
+      <Modal isOpen={payment !== null} onClose={() => setPayment(null)} title="Mark as paid" size="sm">
+        {payment && (
+          <form onSubmit={handleMarkPaid} className="space-y-4">
+            <Input
+              label="Payment date"
+              type="date"
+              required
+              value={payment.date}
+              onChange={(e) => setPayment({ ...payment, date: e.target.value })}
+            />
+            <Input
+              label="Reference (UTR, cheque no.)"
+              value={payment.reference}
+              onChange={(e) => setPayment({ ...payment, reference: e.target.value })}
+              placeholder="Optional"
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setPayment(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary" disabled={isSavingPayment}>
+                {isSavingPayment ? "Saving…" : "Mark as paid"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
 
       {showEditModal && invoice && (
         <AddInvoiceModal

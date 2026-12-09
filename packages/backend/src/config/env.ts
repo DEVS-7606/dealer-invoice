@@ -16,6 +16,8 @@ export const env = {
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.6-flash",
   emailFrom: process.env.EMAIL_FROM || "noreply@dealerinvoice.co.in",
+  /** "user:password" that SendGrid Inbound Parse sends as Basic auth */
+  inboundWebhookAuth: process.env.INBOUND_WEBHOOK_AUTH || "",
 } as const;
 
 export function validateEnv(): void {

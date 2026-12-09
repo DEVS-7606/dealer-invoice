@@ -27,6 +27,7 @@ test("keeps the printed columns and verifies a consistent invoice", () => {
   assert.equal(f.verified, true);
   assert.equal(f.tax_total, 9360);
   assert.deepEqual(f.gstins, ["27ABKFS4821M1Z3"]); // uppercased; invalid buyer GSTIN dropped
+  assert.equal(f.vendor_gstin, "27ABKFS4821M1Z3");
   assert.deepEqual(f.table?.columns, invoice.columns);
   assert.deepEqual(f.table?.rows[0], ["1", "Brake Pad Set", "87083000", "B-77", "20 Nos", "1,250.00", "", "25,000.00"]);
   // Short rows are padded so every row lines up with the headers
@@ -60,4 +61,9 @@ test("accepts row amounts that include GST", () => {
     items: [{ cells: ["Service", "1,180.00"], description: "Service", quantity: 1, unit_price: 1000, amount: 1180 }],
   });
   assert.equal(f.verified, true);
+});
+
+test("never takes the buyer's GSTIN as the vendor's", () => {
+  const f = normalizeGeminiResult({ ...invoice, vendor_gstin: null, buyer_gstin: "27ABKFS4821M1Z3" });
+  assert.equal(f.vendor_gstin, undefined);
 });

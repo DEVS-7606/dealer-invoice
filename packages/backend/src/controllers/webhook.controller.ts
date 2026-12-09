@@ -19,7 +19,7 @@ export class WebhookController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const { to, from, subject, text } = req.body;
+      const { to, from, subject, text, html } = req.body;
 
       console.log("[Webhook] Inbound email received:", {
         to,
@@ -37,7 +37,8 @@ export class WebhookController {
         to: to || "",
         from: from || "",
         subject: subject || "",
-        text: text || "",
+        // HTML-only emails (Gmail's confirmation can be one) still carry the code
+        text: text || html || "",
         attachmentCount,
         files,
       });
@@ -45,8 +46,8 @@ export class WebhookController {
       // Always respond 200 to SendGrid — otherwise it retries
       res.status(200).json({
         message: "Email processed",
-        invoiceId: result?.invoiceId || null,
-        status: result?.status || "no_action",
+        invoiceIds: result.invoiceIds,
+        status: result.status,
       });
     } catch (error) {
       // Log the error but still return 200 to SendGrid to prevent retries

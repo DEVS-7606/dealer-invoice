@@ -1,9 +1,5 @@
 import { InvoiceRepository } from "../repositories/invoice.repository.js";
-import { AuthRepository } from "../repositories/auth.repository.js";
-import { ValidationError } from "../errors/AppError.js";
-import { sendEmail } from "./email.service.js";
 import { isLikelyDuplicate } from "../utils/duplicates.js";
-import { formatInr } from "../utils/formatters.js";
 import type {
   InvoiceFilters,
   CreateInvoiceRequest,
@@ -13,7 +9,6 @@ import type {
 } from "@invoice-management/shared";
 
 const invoiceRepository = new InvoiceRepository();
-const authRepository = new AuthRepository();
 
 type InvoiceRow = Awaited<ReturnType<InvoiceRepository["findById"]>>;
 
@@ -85,33 +80,6 @@ export class InvoiceService {
       duplicate_status: status,
       duplicate_of_invoice_id: originalId,
     });
-  }
-
-  async sendReminder(invoiceId: string, userId: string) {
-    const invoice = await invoiceRepository.findById(invoiceId, userId);
-    if (invoice.status === "paid") {
-      throw new ValidationError("This invoice is already paid");
-    }
-    if (!invoice.vendor?.email) {
-      throw new ValidationError("Add an email address to this vendor first");
-    }
-
-    const profile = await authRepository.getProfile(userId);
-    const sender = profile?.business_name || profile?.username || "Your customer";
-    const due = invoice.due_date ? ` due on ${invoice.due_date}` : "";
-
-    const sent = await sendEmail({
-      to: invoice.vendor.email,
-      replyTo: profile?.email || undefined,
-      subject: `Regarding invoice ${invoice.invoice_number}`,
-      text:
-        `Hello ${invoice.vendor.name},\n\n` +
-        `This is regarding invoice ${invoice.invoice_number} for ${formatInr(invoice.total_amount)}${due}. ` +
-        `Please reply to this email if anything needs our attention.\n\nRegards,\n${sender}`,
-    });
-    if (!sent) {
-      throw new ValidationError("Email sending is not configured on this server");
-    }
   }
 
   /** Called daily by Vercel Cron. */

@@ -74,20 +74,6 @@ export class InvoiceController {
     }
   }
 
-  async sendReminder(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> {
-    try {
-      const authReq = req as AuthenticatedRequest;
-      await invoiceService.sendReminder(String(req.params.id), authReq.userId);
-      res.json({ data: { message: "Reminder sent" } });
-    } catch (error) {
-      next(error);
-    }
-  }
-
   async getStats(
     req: Request,
     res: Response,

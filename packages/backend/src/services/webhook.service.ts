@@ -33,8 +33,45 @@ function addDays(date: string | undefined, days: number | null | undefined) {
 }
 
 interface ProcessResult {
-  invoiceId: string;
-  status: "created" | "no_user" | "no_attachment";
+  invoiceIds: string[];
+  status: "created" | "no_user" | "no_attachment" | "forwarding_confirmation";
+}
+
+interface Extracted {
+  file: Express.Multer.File;
+  mimeType: string;
+  text: string;
+  fields: ExtractedFields;
+  extractor: "gemini" | "regex" | "none";
+}
+
+const GMAIL_FORWARDING_SENDER = "forwarding-noreply@google.com";
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+// shortcut: images under this size are taken to be signature logos and skipped
+// unread; lower it if users report small photos being ignored.
+const MIN_IMAGE_BYTES = 15 * 1024;
+
+/** The type to read an attachment as, or null when it isn't an invoice file. */
+function invoiceFileType(file: Express.Multer.File): string | null {
+  if (file.mimetype === "application/pdf" || file.originalname?.toLowerCase().endsWith(".pdf")) {
+    return "application/pdf";
+  }
+  return IMAGE_TYPES.includes(file.mimetype) && file.size >= MIN_IMAGE_BYTES
+    ? file.mimetype
+    : null;
+}
+
+/**
+ * Gmail sends a confirmation code and link to a new forwarding address before it
+ * will forward anything. Only the code and a Google link are passed on, never the
+ * email's own text, so a spoofed sender can't relay arbitrary content to the user.
+ */
+export function parseGmailForwardingConfirmation(
+  body: string,
+): { code?: string; link?: string } | null {
+  const code = body.match(/confirmation code:\s*(\d{6,12})/i)?.[1];
+  const link = body.match(/https:\/\/mail(?:-settings)?\.google\.com\/[^\s"'<>]+/)?.[0];
+  return code || link ? { code, link } : null;
 }
 
 export class WebhookService {
@@ -43,74 +80,119 @@ export class WebhookService {
    *
    * Flow:
    * 1. Parse the "to" address to find which user this email belongs to
-   * 2. Upload any PDF attachments to Supabase Storage
-   * 3. Read the PDF text and extract invoice fields + match the vendor
-   * 4. Create the invoice (needs_review unless number, total and vendor were found)
+   * 2. Pass on Gmail's forwarding confirmation, if that's what this is
+   * 3. Read every PDF/photo attachment and extract invoice fields
+   * 4. Match (or create) the vendor and create one invoice per attachment
+   *    (needs_review unless number, total and vendor were found)
    * 5. Flag duplicates and email the user a confirmation
    */
-  async processInboundEmail(
-    payload: InboundEmailPayload,
-  ): Promise<ProcessResult | null> {
-    // Step 1: Find the user from the "to" address
+  async processInboundEmail(payload: InboundEmailPayload): Promise<ProcessResult> {
     const userId = await this.resolveUserFromEmail(payload.to);
     if (!userId) {
       console.warn("[Webhook] No user found for email:", payload.to);
-      return { invoiceId: "", status: "no_user" };
+      return { invoiceIds: [], status: "no_user" };
     }
 
-    // Step 2: Find PDF attachments
-    const pdfFiles = payload.files.filter(
-      (f) =>
-        f.mimetype === "application/pdf" ||
-        f.originalname?.toLowerCase().endsWith(".pdf"),
-    );
-
-    if (pdfFiles.length === 0) {
-      console.warn("[Webhook] No PDF attachments found in email");
-      return { invoiceId: "", status: "no_attachment" };
+    const senderEmail = this.extractEmailAddress(payload.from);
+    if (senderEmail.toLowerCase() === GMAIL_FORWARDING_SENDER) {
+      await this.passOnForwardingConfirmation(userId, payload.text);
+      return { invoiceIds: [], status: "forwarding_confirmation" };
     }
 
-    // Step 3: Process each PDF attachment (usually just one)
-    // For v1, we process the first PDF only
-    const file = pdfFiles[0];
-    const fileUrl = await this.uploadToStorage(userId, file);
+    const files = payload.files.filter((f) => invoiceFileType(f));
+    if (files.length === 0) {
+      console.warn("[Webhook] No PDF or image attachments found in email");
+      return { invoiceIds: [], status: "no_attachment" };
+    }
 
-    // Step 4: Extract fields. Gemini reads any layout (and scans); the regex
-    // reader is the fallback when Gemini is unconfigured or fails.
-    const text = await extractPdfText(file.buffer).catch((err: Error) => {
-      console.warn("[Webhook] PDF text extraction failed:", err.message);
-      return "";
-    });
-    const aiFields = await extractWithGemini(file.buffer).catch((err: Error) => {
+    // Read all attachments at once (Gemini is the slow part), then save one by
+    // one so duplicate checks and new vendors see the earlier invoices.
+    const extracted = await Promise.all(files.map((file) => this.extract(file)));
+    const invoiceIds: string[] = [];
+
+    for (const item of extracted) {
+      // A photo with neither number nor total is a logo or picture, not a bill
+      if (item.mimeType !== "application/pdf" && !item.fields.invoice_number && !item.fields.total_amount) {
+        console.log("[Webhook] Skipping image that isn't an invoice:", item.file.originalname);
+        continue;
+      }
+      try {
+        const fileUrl = await this.uploadToStorage(userId, item.file);
+        const vendor = await this.matchOrCreateVendor(userId, item.fields, senderEmail);
+        const created = await this.createInvoice({
+          userId,
+          fileUrl,
+          senderEmail,
+          subject: payload.subject,
+          text: item.text,
+          fields: item.fields,
+          vendor,
+          extractor: item.extractor,
+        });
+        const invoice = await invoiceService.flagDuplicate(created);
+        invoiceIds.push(invoice.id);
+        console.log("[Webhook] Invoice created:", invoice.id);
+
+        // Confirmation email (never fails the webhook)
+        await this.sendConfirmation(userId, invoice).catch((err: Error) =>
+          console.error("[Webhook] Confirmation email failed:", err.message),
+        );
+      } catch (err) {
+        // One bad attachment must not lose the others
+        console.error("[Webhook] Attachment failed:", item.file.originalname, err);
+      }
+    }
+
+    return { invoiceIds, status: invoiceIds.length ? "created" : "no_attachment" };
+  }
+
+  /** Gemini reads any layout (and scans/photos); the regex reader is the PDF fallback. */
+  private async extract(file: Express.Multer.File): Promise<Extracted> {
+    const mimeType = invoiceFileType(file) ?? "application/pdf";
+    const text =
+      mimeType === "application/pdf"
+        ? await extractPdfText(file.buffer).catch((err: Error) => {
+            console.warn("[Webhook] PDF text extraction failed:", err.message);
+            return "";
+          })
+        : "";
+    const aiFields = await extractWithGemini(file.buffer, mimeType).catch((err: Error) => {
       console.warn("[Webhook] Gemini extraction failed, using regex:", err.message);
       return null;
     });
     const fields = aiFields ?? extractFields(text);
     const extractor = aiFields ? "gemini" : text ? "regex" : "none";
-    const senderEmail = this.extractEmailAddress(payload.from);
-    const vendor = await this.matchVendor(userId, fields.gstins, senderEmail);
+    return { file, mimeType, text, fields, extractor };
+  }
 
-    // Step 5: Create the invoice, then flag duplicates
-    const created = await this.createInvoice({
-      userId,
-      fileUrl,
-      senderEmail,
-      subject: payload.subject,
-      text,
-      fields,
-      vendor,
-      extractor,
-    });
-    const invoice = await invoiceService.flagDuplicate(created);
+  private async passOnForwardingConfirmation(userId: string, body: string) {
+    const confirmation = parseGmailForwardingConfirmation(body);
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("email")
+      .eq("id", userId)
+      .single();
+    if (!confirmation || !profile?.email) {
+      console.warn("[Webhook] Gmail confirmation could not be passed on");
+      return;
+    }
 
-    console.log("[Webhook] Invoice created:", invoice.id);
-
-    // Step 6: Confirmation email (never fails the webhook)
-    await this.sendConfirmation(userId, invoice).catch((err: Error) =>
-      console.error("[Webhook] Confirmation email failed:", err.message),
+    await sendEmail({
+      to: profile.email,
+      subject: "Confirm Gmail forwarding to Dealers Invoice",
+      text: [
+        "Gmail needs you to confirm forwarding to your Dealers Invoice address.",
+        "",
+        confirmation.code && `Confirmation code: ${confirmation.code}`,
+        confirmation.link && `Or open this Google link to confirm: ${confirmation.link}`,
+        "",
+        "If you didn't set up forwarding, ignore this email.",
+      ]
+        .filter((line) => line !== undefined)
+        .join("\n"),
+    }).catch((err: Error) =>
+      console.error("[Webhook] Forwarding confirmation email failed:", err.message),
     );
-
-    return { invoiceId: invoice.id, status: "created" };
   }
 
   /**
@@ -189,25 +271,52 @@ export class WebhookService {
   }
 
   /**
-   * Vendor matching order (docs/data-model.md): GSTIN exact, then sender email.
+   * Vendor matching order (docs/data-model.md): GSTIN exact, name or alias,
+   * sender email; otherwise create the vendor from the name on the invoice.
    */
-  private async matchVendor(
+  private async matchOrCreateVendor(
     userId: string,
-    gstins: string[],
+    fields: ExtractedFields,
     senderEmail: string,
   ): Promise<VendorMatch | null> {
     const { data: vendors, error } = await supabase
       .from("vendors")
-      .select("id, gstin, email, default_payment_terms_days")
+      .select("id, name, aliases, gstin, email, default_payment_terms_days")
       .eq("user_id", userId);
 
     if (error || !vendors) return null;
 
-    const byGstin = vendors.find((v) => v.gstin && gstins.includes(v.gstin.toUpperCase()));
+    const name = fields.vendor_name?.trim().toLowerCase();
+    const byGstin = vendors.find((v) => v.gstin && fields.gstins.includes(v.gstin.toUpperCase()));
+    const byName =
+      name &&
+      vendors.find(
+        (v) =>
+          v.name.trim().toLowerCase() === name ||
+          (v.aliases ?? []).some((a: string) => a.trim().toLowerCase() === name),
+      );
     const byEmail = vendors.find(
       (v) => v.email && v.email.toLowerCase() === senderEmail.toLowerCase(),
     );
-    return byGstin ?? byEmail ?? null;
+    const match = byGstin || byName || byEmail;
+    if (match || !fields.vendor_name) return match || null;
+
+    const { data: created, error: createError } = await supabase
+      .from("vendors")
+      .insert({
+        user_id: userId,
+        name: fields.vendor_name.trim(),
+        gstin: fields.vendor_gstin ?? null,
+      })
+      .select("id, default_payment_terms_days")
+      .single();
+
+    if (createError) {
+      // Invoice still saves, just without a vendor (needs_review)
+      console.error("[Webhook] Creating vendor failed:", createError.message);
+      return null;
+    }
+    return created;
   }
 
   /**
