@@ -24,6 +24,8 @@ import {
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
+const isNumeric = (cell = "") => /^[\s₹$€£%.,()+\-\d]+$/.test(cell) && /\d/.test(cell);
+
 export default function InvoiceDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -77,6 +79,24 @@ export default function InvoiceDetailPage() {
       console.error("Failed to update duplicate status:", err);
     }
   };
+
+  // Show the product table as printed on the invoice (vendor-specific columns, from
+  // Gemini) when we have it; otherwise the saved line items.
+  const printed = invoice?.extracted_fields?.table as
+    | { columns: string[]; rows: string[][] }
+    | undefined;
+  const products = printed?.columns?.length
+    ? printed
+    : {
+        columns: ["#", "Description", "Qty", "Rate", "Amount"],
+        rows: (invoice?.items ?? []).map((item, index) => [
+          String(index + 1),
+          item.description,
+          String(item.quantity),
+          formatCurrency(Number(item.unit_price)),
+          formatCurrency(Number(item.amount)),
+        ]),
+      };
 
   if (loading) {
     return (
@@ -247,7 +267,7 @@ export default function InvoiceDetailPage() {
             </CardContent>
           </Card>
 
-          {invoice.items?.length > 0 && (
+          {products.rows.length > 0 && (
             <Card>
               <CardContent>
                 <h2 className="text-lg font-medium text-fg mb-6">Products</h2>
@@ -255,25 +275,27 @@ export default function InvoiceDetailPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-line text-xs text-fg-3">
-                        <th className="text-left font-medium py-2 pr-3">#</th>
-                        <th className="text-left font-medium py-2 pr-3">Description</th>
-                        <th className="text-right font-medium py-2 px-3">Qty</th>
-                        <th className="text-right font-medium py-2 px-3">Rate</th>
-                        <th className="text-right font-medium py-2 pl-3">Amount</th>
+                        {products.columns.map((column, c) => (
+                          <th
+                            key={c}
+                            className={`font-medium py-2 px-3 first:pl-0 last:pr-0 ${isNumeric(products.rows[0][c]) ? "text-right" : "text-left"}`}
+                          >
+                            {column}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {invoice.items.map((item, index) => (
-                        <tr key={item.id}>
-                          <td className="py-2.5 pr-3 text-fg-3">{index + 1}</td>
-                          <td className="py-2.5 pr-3 text-fg">{item.description}</td>
-                          <td className="py-2.5 px-3 text-right text-fg tabular-nums">{item.quantity}</td>
-                          <td className="py-2.5 px-3 text-right text-fg tabular-nums">
-                            {formatCurrency(Number(item.unit_price))}
-                          </td>
-                          <td className="py-2.5 pl-3 text-right font-medium text-fg tabular-nums">
-                            {formatCurrency(Number(item.amount))}
-                          </td>
+                      {products.rows.map((row, r) => (
+                        <tr key={r}>
+                          {row.map((cell, c) => (
+                            <td
+                              key={c}
+                              className={`py-2.5 px-3 first:pl-0 last:pr-0 text-fg ${isNumeric(cell) ? "text-right tabular-nums" : ""}`}
+                            >
+                              {cell}
+                            </td>
+                          ))}
                         </tr>
                       ))}
                     </tbody>

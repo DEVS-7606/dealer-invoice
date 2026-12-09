@@ -49,7 +49,15 @@ export class InvoiceService {
     userId: string,
     request: UpdateInvoiceRequest,
   ) {
-    const invoice = await invoiceRepository.update(invoiceId, userId, { ...request });
+    const updates: Record<string, unknown> = { ...request };
+    if (request.items) {
+      // Hand-edited items replace the table read from the PDF
+      const current = await invoiceRepository.findById(invoiceId, userId);
+      const extracted = { ...(current.extracted_fields ?? {}) };
+      delete extracted.table;
+      updates.extracted_fields = extracted;
+    }
+    const invoice = await invoiceRepository.update(invoiceId, userId, updates);
     return this.flagDuplicate(invoice);
   }
 

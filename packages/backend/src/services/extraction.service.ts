@@ -13,6 +13,8 @@ export interface ExtractedFields {
   items: ExtractedItem[];
   gstins: string[];
   vendor_name?: string;
+  /** Product table exactly as printed (vendor-specific headers); Gemini only */
+  table?: { columns: string[]; rows: string[][] };
   /** false when the numbers don't add up; the invoice then needs review */
   verified?: boolean;
 }
@@ -20,11 +22,8 @@ export interface ExtractedFields {
 export interface ExtractedItem {
   description: string;
   hsn?: string;
-  unit?: string;
   quantity: number;
   unit_price: number;
-  discount?: number;
-  gst_rate?: number;
   amount: number;
 }
 
@@ -63,7 +62,7 @@ export function parseDate(raw: string): string | undefined {
   const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (iso) return raw;
 
-  const parts = raw.split(/[\/\-. ,]+/).filter(Boolean);
+  const parts = raw.split(/[/\-. ,]+/).filter(Boolean);
   if (parts.length !== 3) return undefined;
 
   const day = Number(parts[0]);

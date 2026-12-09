@@ -9,11 +9,15 @@ Rules:
 - Return null for anything not printed on the invoice. Never guess.
 - Dates as YYYY-MM-DD. Amounts as plain numbers (no commas or currency).
 - vendor_gstin is the seller's GSTIN; buyer_gstin is the "Bill To" party's.
-- items: one entry per product/service row, in order. amount is the row's final amount.`;
+- columns: the product table's column headers exactly as printed, left to right.
+- items: one entry per product/service row, in order. cells: that row's values as printed,
+  one string per column (same order and count as columns; "" for an empty cell).
+  Also fill description, quantity, unit_price and amount (the row's final amount) as numbers.`;
 
 const nullable = (type: string) => ({ type, nullable: true });
 
-// Gemini's responseSchema (OpenAPI subset); every row column an invoice commonly has
+// Gemini's responseSchema (OpenAPI subset). The product table comes back with its own
+// headers (columns + cells) so any vendor layout is kept as printed.
 const RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -28,25 +32,23 @@ const RESPONSE_SCHEMA = {
     sgst_amount: nullable("NUMBER"),
     igst_amount: nullable("NUMBER"),
     total_amount: nullable("NUMBER"),
+    columns: { type: "ARRAY", items: { type: "STRING" } },
     items: {
       type: "ARRAY",
       items: {
         type: "OBJECT",
         properties: {
+          cells: { type: "ARRAY", items: { type: "STRING" } },
           description: { type: "STRING" },
-          hsn: nullable("STRING"),
           quantity: nullable("NUMBER"),
-          unit: nullable("STRING"),
           unit_price: nullable("NUMBER"),
-          discount: nullable("NUMBER"),
-          gst_rate: nullable("NUMBER"),
           amount: nullable("NUMBER"),
         },
-        required: ["description"],
+        required: ["cells", "description"],
       },
     },
   },
-  required: ["items"],
+  required: ["columns", "items"],
 };
 
 type Raw = Record<string, unknown>;
@@ -62,18 +64,23 @@ const near = (a: number, b: number) => Math.abs(a - b) <= 1;
  * `verified` is false, so the invoice lands in "needs_review".
  */
 export function normalizeGeminiResult(raw: Raw): ExtractedFields {
-  const items: ExtractedItem[] = (Array.isArray(raw.items) ? (raw.items as Raw[]) : [])
-    .map((i) => ({
-      description: str(i.description) ?? "",
-      hsn: str(i.hsn),
-      unit: str(i.unit),
-      quantity: num(i.quantity) ?? 1,
-      unit_price: num(i.unit_price) ?? num(i.amount) ?? 0,
-      discount: num(i.discount),
-      gst_rate: num(i.gst_rate),
-      amount: num(i.amount) ?? 0,
-    }))
-    .filter((i) => i.description || i.amount);
+  const rawItems = (Array.isArray(raw.items) ? (raw.items as Raw[]) : []).filter(
+    (i) => str(i.description) || num(i.amount),
+  );
+  const items: ExtractedItem[] = rawItems.map((i) => ({
+    description: str(i.description) ?? "",
+    quantity: num(i.quantity) ?? 1,
+    unit_price: num(i.unit_price) ?? num(i.amount) ?? 0,
+    amount: num(i.amount) ?? 0,
+  }));
+
+  const columns = (Array.isArray(raw.columns) ? raw.columns : []).map((c) => String(c ?? "").trim());
+  // Pad/trim each row to the header count so the table always lines up
+  const rows = rawItems.map((i) => {
+    const cells = Array.isArray(i.cells) ? i.cells.map((c) => String(c ?? "").trim()) : [];
+    return columns.map((_, index) => cells[index] ?? "");
+  });
+  const table = columns.length > 0 && rows.length > 0 ? { columns, rows } : undefined;
 
   const total = num(raw.total_amount);
   const subtotal = num(raw.subtotal);
@@ -100,6 +107,7 @@ export function normalizeGeminiResult(raw: Raw): ExtractedFields {
     igst_amount: igst,
     tax_total: hasTax ? Math.round(tax * 100) / 100 : undefined,
     items,
+    table,
     gstins: [raw.vendor_gstin, raw.buyer_gstin]
       .map((g) => str(g)?.toUpperCase())
       .filter((g): g is string => !!g && GSTIN.test(g)),

@@ -81,6 +81,7 @@ export interface UpdateInvoiceRequest {
   paid_at?: string;
   payment_reference?: string;
   duplicate_status?: "none" | "suspected" | "confirmed" | "ignored";
+  items?: Array<{ description: string; quantity: number; unit_price: number; amount: number }>;
 }
 
 export interface InvoiceFilters {
