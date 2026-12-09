@@ -155,6 +155,11 @@ export async function extractWithGemini(
   }
 
   const data = await response.json();
+  const finish = data?.candidates?.[0]?.finishReason;
+  if (finish && finish !== "STOP") {
+    // Diagnostics only: no invoice content goes to the logs
+    console.warn("[Gemini] Unusual finish:", finish, JSON.stringify(data?.usageMetadata ?? {}));
+  }
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (typeof text !== "string") throw new Error("Gemini returned no content");
   return normalizeGeminiResult(JSON.parse(text));

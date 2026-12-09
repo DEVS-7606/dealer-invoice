@@ -74,6 +74,27 @@ export function parseGmailForwardingConfirmation(
   return code || link ? { code, link } : null;
 }
 
+/**
+ * Gemini's reading wins unless its numbers don't add up while the PDF's text
+ * layer gives a reading that does (subtotal + GST = total); then the text
+ * reading is used, keeping the vendor name Gemini found.
+ */
+export function chooseFields(
+  ai: ExtractedFields | null,
+  text: string,
+): Pick<Extracted, "fields" | "extractor"> {
+  const regex = extractFields(text);
+  if (!ai) return { fields: regex, extractor: text ? "regex" : "none" };
+  if (ai.verified !== false || regex.subtotal === undefined) {
+    return { fields: ai, extractor: "gemini" };
+  }
+  console.warn("[Webhook] Gemini reading doesn't add up; using the PDF text reading");
+  return {
+    fields: { ...regex, vendor_name: ai.vendor_name, vendor_gstin: ai.vendor_gstin },
+    extractor: "regex",
+  };
+}
+
 export class WebhookService {
   /**
    * Main entry point for processing an inbound email from SendGrid.
@@ -160,9 +181,7 @@ export class WebhookService {
       console.warn("[Webhook] Gemini extraction failed, using regex:", err.message);
       return null;
     });
-    const fields = aiFields ?? extractFields(text);
-    const extractor = aiFields ? "gemini" : text ? "regex" : "none";
-    return { file, mimeType, text, fields, extractor };
+    return { file, mimeType, text, ...chooseFields(aiFields, text) };
   }
 
   private async passOnForwardingConfirmation(userId: string, body: string) {

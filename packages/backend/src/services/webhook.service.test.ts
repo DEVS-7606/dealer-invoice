@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isAuthorizedWebhook } from "../routes/webhook.routes.js";
-import { parseGmailForwardingConfirmation } from "./webhook.service.js";
+import { chooseFields, parseGmailForwardingConfirmation } from "./webhook.service.js";
 
 const basic = (creds: string) => `Basic ${Buffer.from(creds).toString("base64")}`;
 
@@ -44,4 +44,28 @@ test("reads the link out of HTML-only mail and ignores unrelated mail", () => {
     { code: undefined, link: "https://mail.google.com/mail/vf-abc" },
   );
   assert.equal(parseGmailForwardingConfirmation("Please pay https://evil.example now"), null);
+});
+
+const text = `TAX INVOICE
+Invoice No: DI-TEST-0001
+Invoice Date: 09/12/2026
+Taxable Value 26,900.00
+CGST @ 9% 2,421.00
+SGST @ 9% 2,421.00
+Grand Total ₹ 31,742.00`;
+const badGemini = { items: [], gstins: [], verified: false, vendor_name: "Shree Test Auto Parts" };
+
+test("a Gemini reading that doesn't add up gives way to a text reading that does", () => {
+  const { fields, extractor } = chooseFields(badGemini, text);
+  assert.equal(extractor, "regex");
+  assert.equal(fields.total_amount, 31742);
+  assert.equal(fields.invoice_number, "DI-TEST-0001");
+  assert.equal(fields.vendor_name, "Shree Test Auto Parts");
+});
+
+test("Gemini is kept when it adds up, or when the text has no consistent reading", () => {
+  const good = { ...badGemini, verified: true, total_amount: 1 };
+  assert.equal(chooseFields(good, text).fields, good);
+  assert.equal(chooseFields(badGemini, "a scanned page").extractor, "gemini");
+  assert.equal(chooseFields(null, "").extractor, "none");
 });
