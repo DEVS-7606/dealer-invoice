@@ -83,6 +83,7 @@ export default function VendorsPage() {
       refetch();
     } catch (err) {
       console.error("Failed to save vendor:", err);
+      alert(err instanceof Error ? err.message : "Failed to save vendor");
     }
   };
 

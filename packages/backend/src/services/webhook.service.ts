@@ -115,22 +115,28 @@ export class WebhookService {
    */
   private async resolveUserFromEmail(toField: string): Promise<string | null> {
     // Extract the email address from the "to" field
-    const emailMatch = toField.match(/invoices-([a-f0-9]+)@/i);
+    const emailMatch = toField.match(/invoices-([a-f0-9]{8})@/i);
 
     if (!emailMatch) {
       console.warn("[Webhook] Could not parse user ID from:", toField);
       return null;
     }
 
-    const userIdPrefix = emailMatch[1];
+    const userIdPrefix = emailMatch[1].toLowerCase();
 
-    // Look up the user whose ID starts with this prefix
+    // The prefix is the uuid's first block; Postgres has no LIKE for uuid,
+    // so match it as a range instead.
     const { data: profiles, error } = await supabase
       .from("profiles")
       .select("id")
-      .like("id", `${userIdPrefix}%`);
+      .gte("id", `${userIdPrefix}-0000-0000-0000-000000000000`)
+      .lte("id", `${userIdPrefix}-ffff-ffff-ffff-ffffffffffff`);
 
-    if (error || !profiles || profiles.length === 0) {
+    if (error) {
+      console.error("[Webhook] Profile lookup failed:", error.message);
+      return null;
+    }
+    if (!profiles || profiles.length === 0) {
       console.warn("[Webhook] No profile found for prefix:", userIdPrefix);
       return null;
     }

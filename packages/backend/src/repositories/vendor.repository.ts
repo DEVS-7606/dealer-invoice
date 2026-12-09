@@ -1,4 +1,7 @@
 import { supabase } from '../config/supabase.js';
+import { ConflictError } from '../errors/AppError.js';
+
+const DUPLICATE_NAME = 'A vendor with this name already exists';
 
 export class VendorRepository {
   async findAll(userId: string) {
@@ -37,6 +40,9 @@ export class VendorRepository {
       .select('*')
       .single();
 
+    if (error?.code === '23505') {
+      throw new ConflictError(DUPLICATE_NAME);
+    }
     if (error) {
       throw new Error(error.message);
     }
@@ -53,6 +59,9 @@ export class VendorRepository {
       .select('*')
       .single();
 
+    if (error?.code === '23505') {
+      throw new ConflictError(DUPLICATE_NAME);
+    }
     if (error) {
       throw new Error(error.message);
     }
