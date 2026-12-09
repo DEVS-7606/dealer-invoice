@@ -5,7 +5,38 @@ export interface ExtractedFields {
   invoice_date?: string; // YYYY-MM-DD
   due_date?: string; // YYYY-MM-DD
   total_amount?: number;
+  subtotal?: number;
+  cgst_amount?: number;
+  sgst_amount?: number;
+  igst_amount?: number;
+  tax_total?: number;
+  items: ExtractedItem[];
   gstins: string[];
+}
+
+export interface ExtractedItem {
+  description: string;
+  hsn?: string;
+  quantity: number;
+  unit_price: number;
+  amount: number;
+}
+
+// "[sr] description [HSN] qty [unit] rate amount" on one line
+const ITEM_ROW =
+  /^[ \t]*(?:\d{1,3}[.)]?[ \t]+)?(.+?)[ \t]+(?:(\d{4,8})[ \t]+)?(\d+(?:\.\d+)?)(?:[ \t]*(?:nos|pcs|units?|kgs?|ltrs?|box(?:es)?|sets?)\.?)?[ \t]+([\d,]+\.\d{2})[ \t]+([\d,]+\.\d{2})[ \t]*$/gim;
+
+/** Product rows, kept only when qty × rate = amount (±1), so totals or bank lines never sneak in. */
+function matchItems(text: string): ExtractedItem[] {
+  return [...text.matchAll(ITEM_ROW)]
+    .map((m) => ({
+      description: m[1].trim(),
+      hsn: m[2],
+      quantity: Number(m[3]),
+      unit_price: toAmount(m[4]),
+      amount: toAmount(m[5]),
+    }))
+    .filter((i) => Math.abs(i.quantity * i.unit_price - i.amount) <= 1);
 }
 
 // shortcut: reads the PDF's embedded text layer only; scanned/photo PDFs yield
@@ -51,8 +82,40 @@ function toAmount(raw: string): number {
   return Number(raw.replace(/,/g, ""));
 }
 
+const AMOUNT = String.raw`(?:rs\.?|inr|₹)?[ \t]*([\d,]+(?:\.\d{1,2})?)`;
+
+function matchAmount(text: string, label: string): number | undefined {
+  // Same-line only; an optional rate like "@ 9%" or "(9%)" may sit between label and amount
+  const m = text.match(
+    new RegExp(`(?:${label})[^\\n\\d]*(?:\\d+(?:\\.\\d+)?[ \\t]*%)?[^\\n\\d]*?${AMOUNT}`, "i"),
+  );
+  return m ? toAmount(m[1]) : undefined;
+}
+
+/**
+ * Subtotal + GST split. Kept only when it adds up to the total (±1 for
+ * round-off), so a misread never shows wrong numbers.
+ */
+function matchBreakdown(text: string, total: number | undefined) {
+  const subtotal = matchAmount(text, "sub[ \\t]*total|taxable[ \\t]*(?:value|amount)");
+  const cgst = matchAmount(text, "\\bcgst\\b");
+  const sgst = matchAmount(text, "\\b(?:s|ut)gst\\b");
+  const igst = matchAmount(text, "\\bigst\\b");
+  const tax = (cgst ?? 0) + (sgst ?? 0) + (igst ?? 0);
+
+  if (subtotal === undefined || total === undefined) return {};
+  if (Math.abs(subtotal + tax - total) > 1) return {};
+  return {
+    subtotal,
+    cgst_amount: cgst,
+    sgst_amount: sgst,
+    igst_amount: igst,
+    tax_total: Math.round(tax * 100) / 100,
+  };
+}
+
 function matchTotal(text: string): number | undefined {
-  const amount = String.raw`(?:rs\.?|inr|₹)?[ \t]*([\d,]+(?:\.\d{1,2})?)`;
+  const amount = AMOUNT;
   const grand = text.match(
     new RegExp(`(?:grand[ \\t]*total|amount[ \\t]*payable|net[ \\t]*payable|total[ \\t]*amount)${SEP}${amount}`, "i"),
   );
@@ -70,13 +133,17 @@ export function extractFields(text: string): ExtractedFields {
     new RegExp(`(?:invoice|inv|bill)[ \\t]*(?:no|number|num|#)${SEP}([A-Z0-9][A-Z0-9\\/\\-]*)`, "i"),
   );
 
+  const total = matchTotal(text);
+
   return {
     invoice_number: invoiceNumber?.[1],
     due_date: matchDate(text, "due[ \\t]*date"),
     invoice_date:
       matchDate(text, "(?:invoice|bill)[ \\t]*date|dated") ??
       matchDate(text, "(?<!due[ \\t]?)\\bdate"),
-    total_amount: matchTotal(text),
+    total_amount: total,
+    ...matchBreakdown(text, total),
+    items: matchItems(text),
     gstins: [...new Set(text.match(GSTIN) ?? [])],
   };
 }

@@ -247,6 +247,42 @@ export default function InvoiceDetailPage() {
             </CardContent>
           </Card>
 
+          {invoice.items?.length > 0 && (
+            <Card>
+              <CardContent>
+                <h2 className="text-lg font-medium text-fg mb-6">Products</h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-line text-xs text-fg-3">
+                        <th className="text-left font-medium py-2 pr-3">#</th>
+                        <th className="text-left font-medium py-2 pr-3">Description</th>
+                        <th className="text-right font-medium py-2 px-3">Qty</th>
+                        <th className="text-right font-medium py-2 px-3">Rate</th>
+                        <th className="text-right font-medium py-2 pl-3">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {invoice.items.map((item, index) => (
+                        <tr key={item.id}>
+                          <td className="py-2.5 pr-3 text-fg-3">{index + 1}</td>
+                          <td className="py-2.5 pr-3 text-fg">{item.description}</td>
+                          <td className="py-2.5 px-3 text-right text-fg tabular-nums">{item.quantity}</td>
+                          <td className="py-2.5 px-3 text-right text-fg tabular-nums">
+                            {formatCurrency(Number(item.unit_price))}
+                          </td>
+                          <td className="py-2.5 pl-3 text-right font-medium text-fg tabular-nums">
+                            {formatCurrency(Number(item.amount))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardContent>
               <h2 className="text-lg font-medium text-fg mb-6">

@@ -230,6 +230,11 @@ export class WebhookService {
         due_date:
           fields.due_date ?? addDays(fields.invoice_date, vendor?.default_payment_terms_days),
         total_amount: fields.total_amount ?? 0,
+        subtotal: fields.subtotal ?? null,
+        tax_total: fields.tax_total ?? null,
+        cgst_amount: fields.cgst_amount ?? null,
+        sgst_amount: fields.sgst_amount ?? null,
+        igst_amount: fields.igst_amount ?? null,
         status: isComplete ? "unpaid" : "needs_review",
         source: "email",
         file_url: fileUrl,
@@ -246,6 +251,21 @@ export class WebhookService {
 
     if (error) {
       throw new Error(`Failed to create invoice: ${error.message}`);
+    }
+
+    if (fields.items.length > 0) {
+      // invoice_items has no HSN column; HSN stays in extracted_fields.items
+      const { error: itemsError } = await supabase.from("invoice_items").insert(
+        fields.items.map(({ description, quantity, unit_price, amount }) => ({
+          invoice_id: data.id,
+          description,
+          quantity,
+          unit_price,
+          amount,
+        })),
+      );
+      // The invoice itself is saved; missing rows can be added in Edit
+      if (itemsError) console.error("[Webhook] Saving line items failed:", itemsError.message);
     }
 
     return data;
