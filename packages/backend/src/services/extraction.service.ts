@@ -12,13 +12,19 @@ export interface ExtractedFields {
   tax_total?: number;
   items: ExtractedItem[];
   gstins: string[];
+  vendor_name?: string;
+  /** false when the numbers don't add up; the invoice then needs review */
+  verified?: boolean;
 }
 
 export interface ExtractedItem {
   description: string;
   hsn?: string;
+  unit?: string;
   quantity: number;
   unit_price: number;
+  discount?: number;
+  gst_rate?: number;
   amount: number;
 }
 

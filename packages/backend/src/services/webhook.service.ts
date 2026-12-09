@@ -6,6 +6,7 @@ import {
   extractPdfText,
   type ExtractedFields,
 } from "./extraction.service.js";
+import { extractWithGemini } from "./gemini.service.js";
 import { InvoiceService } from "./invoice.service.js";
 
 const invoiceService = new InvoiceService();
@@ -74,12 +75,18 @@ export class WebhookService {
     const file = pdfFiles[0];
     const fileUrl = await this.uploadToStorage(userId, file);
 
-    // Step 4: Extract fields from the PDF text (empty for scanned PDFs)
+    // Step 4: Extract fields. Gemini reads any layout (and scans); the regex
+    // reader is the fallback when Gemini is unconfigured or fails.
     const text = await extractPdfText(file.buffer).catch((err: Error) => {
       console.warn("[Webhook] PDF text extraction failed:", err.message);
       return "";
     });
-    const fields = extractFields(text);
+    const aiFields = await extractWithGemini(file.buffer).catch((err: Error) => {
+      console.warn("[Webhook] Gemini extraction failed, using regex:", err.message);
+      return null;
+    });
+    const fields = aiFields ?? extractFields(text);
+    const extractor = aiFields ? "gemini" : text ? "regex" : "none";
     const senderEmail = this.extractEmailAddress(payload.from);
     const vendor = await this.matchVendor(userId, fields.gstins, senderEmail);
 
@@ -92,6 +99,7 @@ export class WebhookService {
       text,
       fields,
       vendor,
+      extractor,
     });
     const invoice = await invoiceService.flagDuplicate(created);
 
@@ -214,9 +222,12 @@ export class WebhookService {
     text: string;
     fields: ExtractedFields;
     vendor: VendorMatch | null;
+    extractor: "gemini" | "regex" | "none";
   }) {
-    const { userId, fileUrl, senderEmail, subject, text, fields, vendor } = params;
-    const isComplete = Boolean(fields.invoice_number && fields.total_amount && vendor);
+    const { userId, fileUrl, senderEmail, subject, text, fields, vendor, extractor } = params;
+    const isComplete = Boolean(
+      fields.invoice_number && fields.total_amount && vendor && fields.verified !== false,
+    );
 
     const { data, error } = await supabase
       .from("invoices")
@@ -243,7 +254,8 @@ export class WebhookService {
           ...fields,
           sender_email: senderEmail,
           email_subject: subject,
-          processing_status: text ? "extracted" : "no_text",
+          extractor,
+          processing_status: extractor === "none" ? "no_text" : "extracted",
         },
       })
       .select("*")

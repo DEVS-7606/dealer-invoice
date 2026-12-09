@@ -1,0 +1,148 @@
+import { env } from "../config/env.js";
+import { parseDate, type ExtractedFields, type ExtractedItem } from "./extraction.service.js";
+
+const TIMEOUT_MS = 20_000; // stay well inside SendGrid's webhook wait; fall back to regex after this
+const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+const PROMPT = `Extract the data from this Indian GST invoice.
+Rules:
+- Return null for anything not printed on the invoice. Never guess.
+- Dates as YYYY-MM-DD. Amounts as plain numbers (no commas or currency).
+- vendor_gstin is the seller's GSTIN; buyer_gstin is the "Bill To" party's.
+- items: one entry per product/service row, in order. amount is the row's final amount.`;
+
+const nullable = (type: string) => ({ type, nullable: true });
+
+// Gemini's responseSchema (OpenAPI subset); every row column an invoice commonly has
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    invoice_number: nullable("STRING"),
+    invoice_date: nullable("STRING"),
+    due_date: nullable("STRING"),
+    vendor_name: nullable("STRING"),
+    vendor_gstin: nullable("STRING"),
+    buyer_gstin: nullable("STRING"),
+    subtotal: nullable("NUMBER"),
+    cgst_amount: nullable("NUMBER"),
+    sgst_amount: nullable("NUMBER"),
+    igst_amount: nullable("NUMBER"),
+    total_amount: nullable("NUMBER"),
+    items: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          description: { type: "STRING" },
+          hsn: nullable("STRING"),
+          quantity: nullable("NUMBER"),
+          unit: nullable("STRING"),
+          unit_price: nullable("NUMBER"),
+          discount: nullable("NUMBER"),
+          gst_rate: nullable("NUMBER"),
+          amount: nullable("NUMBER"),
+        },
+        required: ["description"],
+      },
+    },
+  },
+  required: ["items"],
+};
+
+type Raw = Record<string, unknown>;
+
+const num = (v: unknown) =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined;
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+
+/**
+ * Cleans Gemini's JSON and runs the same arithmetic checks as the regex path.
+ * Unlike regex, nothing is dropped on a failed check: the data is kept and
+ * `verified` is false, so the invoice lands in "needs_review".
+ */
+export function normalizeGeminiResult(raw: Raw): ExtractedFields {
+  const items: ExtractedItem[] = (Array.isArray(raw.items) ? (raw.items as Raw[]) : [])
+    .map((i) => ({
+      description: str(i.description) ?? "",
+      hsn: str(i.hsn),
+      unit: str(i.unit),
+      quantity: num(i.quantity) ?? 1,
+      unit_price: num(i.unit_price) ?? num(i.amount) ?? 0,
+      discount: num(i.discount),
+      gst_rate: num(i.gst_rate),
+      amount: num(i.amount) ?? 0,
+    }))
+    .filter((i) => i.description || i.amount);
+
+  const total = num(raw.total_amount);
+  const subtotal = num(raw.subtotal);
+  const [cgst, sgst, igst] = [raw.cgst_amount, raw.sgst_amount, raw.igst_amount].map(num);
+  const hasTax = [cgst, sgst, igst].some((t) => t !== undefined);
+  const tax = (cgst ?? 0) + (sgst ?? 0) + (igst ?? 0);
+  const itemsSum = items.reduce((sum, i) => sum + i.amount, 0);
+
+  const checks = [
+    total !== undefined,
+    subtotal === undefined || total === undefined || near(subtotal + tax, total),
+    // Row amounts may be before or after GST depending on the layout
+    items.length === 0 || near(itemsSum, subtotal ?? total ?? itemsSum) || near(itemsSum, total ?? itemsSum),
+  ];
+
+  return {
+    invoice_number: str(raw.invoice_number),
+    invoice_date: str(raw.invoice_date) && parseDate(str(raw.invoice_date)!),
+    due_date: str(raw.due_date) && parseDate(str(raw.due_date)!),
+    total_amount: total,
+    subtotal,
+    cgst_amount: cgst,
+    sgst_amount: sgst,
+    igst_amount: igst,
+    tax_total: hasTax ? Math.round(tax * 100) / 100 : undefined,
+    items,
+    gstins: [raw.vendor_gstin, raw.buyer_gstin]
+      .map((g) => str(g)?.toUpperCase())
+      .filter((g): g is string => !!g && GSTIN.test(g)),
+    vendor_name: str(raw.vendor_name),
+    verified: checks.every(Boolean),
+  };
+}
+
+/** Returns null when Gemini isn't configured; throws on API/parse errors. */
+export async function extractWithGemini(pdf: Buffer): Promise<ExtractedFields | null> {
+  if (!env.geminiApiKey) return null;
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${env.geminiModel}:generateContent`,
+    {
+      method: "POST",
+      // Key in a header, not the URL, so it never lands in request logs
+      headers: { "x-goog-api-key": env.geminiApiKey, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { inline_data: { mime_type: "application/pdf", data: pdf.toString("base64") } },
+              { text: PROMPT },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA,
+          temperature: 0,
+        },
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Gemini error ${response.status}: ${(await response.text()).slice(0, 300)}`);
+  }
+
+  const data = await response.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (typeof text !== "string") throw new Error("Gemini returned no content");
+  return normalizeGeminiResult(JSON.parse(text));
+}

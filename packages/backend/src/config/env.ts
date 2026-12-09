@@ -13,6 +13,8 @@ export const env = {
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
   resendApiKey: process.env.RESEND_API_KEY || "",
+  geminiApiKey: process.env.GEMINI_API_KEY || "",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.6-flash",
   emailFrom: process.env.EMAIL_FROM || "noreply@dealerinvoice.co.in",
 } as const;
 

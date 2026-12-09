@@ -47,6 +47,7 @@ In Vercel Dashboard → Settings → Environment Variables, add:
 | `RESEND_API_KEY`            | Resend API key (Sending access)    |
 | `EMAIL_FROM`                | Address on a domain verified in Resend |
 | `CRON_SECRET`               | Any long random string             |
+| `GEMINI_API_KEY`            | Google AI Studio key (billed project for real invoices) |
 
 Then redeploy (Deployments → Redeploy, disable build cache).
 
