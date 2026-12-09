@@ -1,4 +1,4 @@
-import { supabase } from "../config/supabase.js";
+import { authClient, supabase } from "../config/supabase.js";
 import { AppError, UnauthorizedError } from "../errors/AppError.js";
 
 // Map Supabase auth error codes to proper HTTP status codes
@@ -32,7 +32,7 @@ function mapAuthError(message: string, code?: string): AppError {
 
 export class AuthRepository {
   async signInWithPassword(email: string, password: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await authClient.auth.signInWithPassword({
       email,
       password,
     });
@@ -49,7 +49,7 @@ export class AuthRepository {
     password: string,
     metadata: Record<string, string>,
   ) {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await authClient.auth.signUp({
       email,
       password,
       options: { data: metadata },
