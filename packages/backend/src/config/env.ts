@@ -12,7 +12,7 @@ export const env = {
   supabaseUrl: process.env.SUPABASE_URL || "",
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
-  sendgridApiKey: process.env.SENDGRID_API_KEY || "",
+  resendApiKey: process.env.RESEND_API_KEY || "",
   emailFrom: process.env.EMAIL_FROM || "noreply@dealerinvoice.co.in",
 } as const;
 
