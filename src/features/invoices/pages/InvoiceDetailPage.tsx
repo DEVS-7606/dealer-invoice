@@ -84,8 +84,8 @@ export default function InvoiceDetailPage() {
           String(index + 1),
           item.description,
           String(item.quantity),
-          formatCurrency(Number(item.unit_price)),
-          formatCurrency(Number(item.amount)),
+          formatCurrency(Number(item.unit_price), invoice?.currency),
+          formatCurrency(Number(item.amount), invoice?.currency),
         ]),
       };
 
@@ -294,7 +294,7 @@ export default function InvoiceDetailPage() {
                 <div className="flex items-center justify-between py-2">
                   <span className="text-sm text-fg-2">Subtotal</span>
                   <span className="text-sm font-medium text-fg">
-                    {formatCurrency(invoice.subtotal ?? 0)}
+                    {formatCurrency(invoice.subtotal ?? 0, invoice.currency)}
                   </span>
                 </div>
 
@@ -302,7 +302,7 @@ export default function InvoiceDetailPage() {
                   <div className="flex items-center justify-between py-2">
                     <span className="text-sm text-fg-2">CGST</span>
                     <span className="text-sm font-medium text-fg">
-                      {formatCurrency(invoice.cgst_amount ?? 0)}
+                      {formatCurrency(invoice.cgst_amount ?? 0, invoice.currency)}
                     </span>
                   </div>
                 )}
@@ -311,7 +311,7 @@ export default function InvoiceDetailPage() {
                   <div className="flex items-center justify-between py-2">
                     <span className="text-sm text-fg-2">SGST</span>
                     <span className="text-sm font-medium text-fg">
-                      {formatCurrency(invoice.sgst_amount ?? 0)}
+                      {formatCurrency(invoice.sgst_amount ?? 0, invoice.currency)}
                     </span>
                   </div>
                 )}
@@ -320,7 +320,7 @@ export default function InvoiceDetailPage() {
                   <div className="flex items-center justify-between py-2">
                     <span className="text-sm text-fg-2">IGST</span>
                     <span className="text-sm font-medium text-fg">
-                      {formatCurrency(invoice.igst_amount ?? 0)}
+                      {formatCurrency(invoice.igst_amount ?? 0, invoice.currency)}
                     </span>
                   </div>
                 )}
@@ -330,7 +330,7 @@ export default function InvoiceDetailPage() {
                     Total tax
                   </span>
                   <span className="text-sm font-medium text-fg">
-                    {formatCurrency(invoice.tax_total ?? 0)}
+                    {formatCurrency(invoice.tax_total ?? 0, invoice.currency)}
                   </span>
                 </div>
 
@@ -339,7 +339,7 @@ export default function InvoiceDetailPage() {
                     Total amount
                   </span>
                   <span className="text-xl font-medium text-brand">
-                    {formatCurrency(invoice.total_amount)}
+                    {formatCurrency(invoice.total_amount, invoice.currency)}
                   </span>
                 </div>
               </div>

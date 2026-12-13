@@ -14,8 +14,6 @@ import { useInvoices } from "@/hooks/useInvoices";
 import { formatCurrency } from "@/utils/formatters";
 import { useAuth } from "@/hooks/useAuth";
 
-const FORWARDING_EMAIL = "invoices@yourdomain.com";
-
 export default function DashboardPage() {
   const [copied, setCopied] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -31,12 +29,14 @@ export default function DashboardPage() {
     refetch: refetchInvoices,
   } = useInvoices({ limit: 5 });
   const { user } = useAuth();
+  // Set by the server for every account; empty only while the user is loading
+  const forwardingEmail = user?.forwarding_email ?? "";
 
   const loading = statsLoading || invoicesLoading;
 
   const handleCopy = () => {
-    const email = user?.forwarding_email || FORWARDING_EMAIL;
-    navigator.clipboard.writeText(email);
+    if (!forwardingEmail) return;
+    navigator.clipboard.writeText(forwardingEmail);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -79,7 +79,6 @@ export default function DashboardPage() {
     );
   }
 
-  const forwardingEmail = user?.forwarding_email || FORWARDING_EMAIL;
 
   // Status counts come from the stats over all invoices, not the 5 on screen.
   const totalInvoices = stats?.total_invoices ?? 0;

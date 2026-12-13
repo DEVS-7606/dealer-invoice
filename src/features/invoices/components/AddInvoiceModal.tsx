@@ -3,6 +3,7 @@ import { invoiceApi } from "@/services/invoice.api";
 import { Button } from "@/shared/components/atoms/Button";
 import { Modal } from "@/shared/components/atoms/Modal";
 import type { CreateInvoiceRequest, InvoiceWithVendor } from "@/types";
+import { formatCurrency } from "@/utils/formatters";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
@@ -331,7 +332,7 @@ export function AddInvoiceModal({
                   <div className="col-span-3">
                     <input
                       type="text"
-                      value={`₹${item.amount.toFixed(2)}`}
+                      value={formatCurrency(item.amount, formData.currency)}
                       readOnly
                       aria-label="Amount"
                       className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm bg-raised text-fg-2"
@@ -359,7 +360,7 @@ export function AddInvoiceModal({
             <div className="flex items-center justify-between text-sm">
               <span className="text-fg-2">Subtotal</span>
               <span className="font-medium text-fg">
-                ₹{subtotal.toFixed(2)}
+                {formatCurrency(subtotal, formData.currency)}
               </span>
             </div>
             {formData.taxType === "cgst_sgst" ? (
@@ -367,13 +368,13 @@ export function AddInvoiceModal({
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-fg-2">CGST (9%)</span>
                   <span className="font-medium text-fg">
-                    ₹{cgst.toFixed(2)}
+                    {formatCurrency(cgst, formData.currency)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-fg-2">SGST (9%)</span>
                   <span className="font-medium text-fg">
-                    ₹{sgst.toFixed(2)}
+                    {formatCurrency(sgst, formData.currency)}
                   </span>
                 </div>
               </>
@@ -381,14 +382,14 @@ export function AddInvoiceModal({
               <div className="flex items-center justify-between text-sm">
                 <span className="text-fg-2">IGST (18%)</span>
                 <span className="font-medium text-fg">
-                  ₹{igst.toFixed(2)}
+                  {formatCurrency(igst, formData.currency)}
                 </span>
               </div>
             )}
             <div className="flex items-center justify-between text-sm pt-2 border-t border-line">
               <span className="text-fg-2">Total tax</span>
               <span className="font-medium text-fg">
-                ₹{taxAmount.toFixed(2)}
+                {formatCurrency(taxAmount, formData.currency)}
               </span>
             </div>
             <div className="flex items-center justify-between pt-2 border-t-2 border-line">
@@ -396,7 +397,7 @@ export function AddInvoiceModal({
                 Total amount
               </span>
               <span className="text-xl font-medium text-brand">
-                ₹{total.toFixed(2)}
+                {formatCurrency(total, formData.currency)}
               </span>
             </div>
           </div>

@@ -57,7 +57,7 @@ export function RecentInvoicesTable({ invoices }: RecentInvoicesTableProps) {
                   {invoice.due_date ? formatDate(invoice.due_date) : '—'}
                 </td>
                 <td className="px-6 h-12 text-sm text-fg text-right">
-                  {formatCurrency(invoice.total_amount || 0)}
+                  {formatCurrency(invoice.total_amount || 0, invoice.currency)}
                 </td>
                 <td className="px-6 h-12">
                   <StatusBadge status={invoice.status} />

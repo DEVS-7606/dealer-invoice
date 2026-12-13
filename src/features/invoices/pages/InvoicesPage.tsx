@@ -264,7 +264,7 @@ export default function InvoicesPage() {
                         {invoice.due_date ? formatDate(invoice.due_date) : "-"}
                       </td>
                       <td className="px-6 py-4 text-sm font-medium text-fg text-right">
-                        {formatCurrency(invoice.total_amount)}
+                        {formatCurrency(invoice.total_amount, invoice.currency)}
                       </td>
                       <td className="px-6 py-4">
                         <StatusBadge status={invoice.status} />
