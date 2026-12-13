@@ -387,7 +387,7 @@ function EmailSettings({ user }: { user: UserType }) {
           </h4>
           <ol className="text-sm text-fg-2 space-y-1 list-decimal list-inside">
             <li>Open Gmail Settings → Forwarding and POP/IMAP → "Add a forwarding address"</li>
-            <li>Paste your forwarding email. We'll email you Gmail's confirmation code within a minute; enter it there</li>
+            <li>Paste your forwarding email. We'll email you Gmail's confirmation code; enter it there</li>
             <li>Go to Filters and Blocked Addresses → "Create a new filter"</li>
             <li>In "Has the words" field, enter: invoice OR bill</li>
             <li>Click "Create filter"</li>

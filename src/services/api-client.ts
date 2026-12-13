@@ -24,28 +24,70 @@ export class ApiError extends Error {
   }
 }
 
+const TOKEN = "auth_token";
+const REFRESH = "refresh_token";
+// A 401 from these means wrong input, not an expired session
+const NO_REFRESH = ["/auth/login", "/auth/signup", "/auth/refresh", "/auth/forgot-password", "/auth/reset-password"];
+
 class ApiClient {
   private baseUrl: string;
+  private refreshing: Promise<boolean> | null = null;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
   }
 
-  private getToken(): string | null {
-    return localStorage.getItem("auth_token");
+  getToken(): string | null {
+    return localStorage.getItem(TOKEN) ?? sessionStorage.getItem(TOKEN);
   }
 
-  setToken(token: string): void {
-    localStorage.setItem("auth_token", token);
+  /** remember: keep the session after the browser closes (localStorage) or not (sessionStorage) */
+  setSession(token: string, refreshToken: string, remember = true): void {
+    this.clearToken();
+    const storage = remember ? localStorage : sessionStorage;
+    storage.setItem(TOKEN, token);
+    if (refreshToken) storage.setItem(REFRESH, refreshToken);
   }
 
   clearToken(): void {
-    localStorage.removeItem("auth_token");
+    for (const storage of [localStorage, sessionStorage]) {
+      storage.removeItem(TOKEN);
+      storage.removeItem(REFRESH);
+    }
+  }
+
+  /** Swaps the refresh token for a new session; parallel 401s share one call */
+  private refresh(): Promise<boolean> {
+    const storage = localStorage.getItem(REFRESH) ? localStorage : sessionStorage;
+    const refreshToken = storage.getItem(REFRESH);
+    if (!refreshToken) return Promise.resolve(false);
+
+    this.refreshing ??= fetch(`${this.baseUrl}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          this.clearToken();
+          return false;
+        }
+        const { data } = await response.json();
+        storage.setItem(TOKEN, data.token);
+        storage.setItem(REFRESH, data.refresh_token);
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => {
+        this.refreshing = null;
+      });
+    return this.refreshing;
   }
 
   private async request<T>(
     endpoint: string,
     options: RequestInit = {},
+    retried = false,
   ): Promise<T> {
     const token = this.getToken();
     const headers: Record<string, string> = {
@@ -61,6 +103,15 @@ class ApiClient {
       ...options,
       headers,
     });
+
+    if (
+      response.status === 401 &&
+      !retried &&
+      !NO_REFRESH.some((path) => endpoint.startsWith(path)) &&
+      (await this.refresh())
+    ) {
+      return this.request<T>(endpoint, options, true);
+    }
 
     if (!response.ok) {
       const errorBody = await response

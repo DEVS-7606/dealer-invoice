@@ -9,7 +9,10 @@ import { authMiddleware } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   changePasswordSchema,
+  forgotPasswordSchema,
   loginSchema,
+  refreshSchema,
+  resetPasswordSchema,
   signupSchema,
   updateProfileSchema,
 } from "../validation/auth.schema.js";
@@ -28,6 +31,24 @@ router.post(
   validate(signupSchema),
   (req: Request, res: Response, next: NextFunction) =>
     authController.signup(req, res, next),
+);
+router.post(
+  "/refresh",
+  validate(refreshSchema),
+  (req: Request, res: Response, next: NextFunction) =>
+    authController.refresh(req, res, next),
+);
+router.post(
+  "/forgot-password",
+  validate(forgotPasswordSchema),
+  (req: Request, res: Response, next: NextFunction) =>
+    authController.forgotPassword(req, res, next),
+);
+router.post(
+  "/reset-password",
+  validate(resetPasswordSchema),
+  (req: Request, res: Response, next: NextFunction) =>
+    authController.resetPassword(req, res, next),
 );
 router.get(
   "/session",

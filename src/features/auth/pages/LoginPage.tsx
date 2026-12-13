@@ -19,7 +19,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await signIn(email, password);
+      await signIn(email, password, rememberMe);
       navigate("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to sign in");
@@ -167,12 +167,12 @@ export default function LoginPage() {
                   Remember me
                 </span>
               </label>
-              <a
-                href="#"
+              <Link
+                to="/forgot-password"
                 className="text-sm text-brand hover:text-brand-hover transition-colors duration-150"
               >
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
             <button

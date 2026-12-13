@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { authApi } from "@/services/auth.api";
+import { apiClient } from "@/services/api-client";
 import type { User } from "@/types";
 
 export function useAuth() {
@@ -8,8 +9,7 @@ export function useAuth() {
 
   const checkSession = useCallback(async () => {
     try {
-      const token = localStorage.getItem("auth_token");
-      if (!token) {
+      if (!apiClient.getToken()) {
         setLoading(false);
         return;
       }
@@ -27,8 +27,8 @@ export function useAuth() {
     checkSession();
   }, [checkSession]);
 
-  const signIn = async (email: string, password: string) => {
-    const result = await authApi.login(email, password);
+  const signIn = async (email: string, password: string, remember = true) => {
+    const result = await authApi.login(email, password, remember);
     setUser(result.user);
     return result;
   };

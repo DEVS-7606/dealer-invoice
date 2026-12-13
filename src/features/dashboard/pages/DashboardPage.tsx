@@ -118,23 +118,21 @@ export default function DashboardPage() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-6 mb-8">
         <StatCard
-          title="Total invoices"
-          value={totalInvoices}
+          title="Overdue amount"
+          value={formatCurrency(stats?.overdue_amount ?? 0)}
+          featured
         />
         <StatCard
           title="Unpaid amount"
           value={formatCurrency(stats?.unpaid_amount ?? 0)}
         />
         <StatCard
-          title="Overdue amount"
-          value={formatCurrency(stats?.overdue_amount ?? 0)}
-        />
-        <StatCard
           title="Paid this month"
           value={formatCurrency(stats?.paid_this_month ?? 0)}
         />
+        <StatCard title="Total invoices" value={totalInvoices} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -173,7 +171,7 @@ export default function DashboardPage() {
                   },
                   {
                     title: "Wait for processing",
-                    desc: "The system extracts the data automatically, in under 60 seconds",
+                    desc: "Vendor, amounts and due dates are read from the email",
                   },
                   {
                     title: "Review in dashboard",

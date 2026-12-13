@@ -23,6 +23,7 @@ export interface SignupRequest {
 export interface AuthResponse {
   user: User;
   token: string;
+  refresh_token: string;
 }
 
 export interface SessionResponse {

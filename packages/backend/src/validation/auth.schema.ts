@@ -28,6 +28,19 @@ export const updateProfileSchema = z
   .partial()
   .strict();
 
+export const refreshSchema = z.object({
+  refresh_token: z.string().min(1, "Refresh token is required"),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email("Invalid email address"),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Reset token is required"),
+  new_password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
 export const changePasswordSchema = z.object({
   current_password: z.string().min(1, "Current password is required"),
   new_password: z.string().min(8, "Password must be at least 8 characters"),
