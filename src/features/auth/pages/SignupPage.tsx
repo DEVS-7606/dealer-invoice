@@ -60,10 +60,6 @@ export default function SignupPage() {
           <h2 className="text-rail-fg text-4xl font-medium leading-tight tracking-[-0.02em]">
             Keep supplier invoices and payments in one place
           </h2>
-          <p className="mt-4 text-rail-fg-2 text-base leading-relaxed">
-            Create an account, forward your first supplier email and review
-            the extracted invoice.
-          </p>
 
           <ol className="mt-10 space-y-4">
             {[
@@ -81,9 +77,7 @@ export default function SignupPage() {
               },
             ].map((step, i) => (
               <li key={step.title} className="flex gap-4">
-                <span className="font-mono text-xs text-rail-fg-3 pt-1">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+                <span className="text-sm text-rail-fg-3">{i + 1}</span>
                 <div>
                   <p className="text-sm text-rail-fg">{step.title}</p>
                   <p className="mt-0.5 text-sm text-rail-fg-3">{step.desc}</p>
@@ -106,9 +100,6 @@ export default function SignupPage() {
           <h1 className="text-3xl font-medium leading-tight text-fg">
             Create your account
           </h1>
-          <p className="mt-1 text-sm text-fg-3">
-            Set up your business in a minute
-          </p>
 
           {error && (
             <div
@@ -121,10 +112,11 @@ export default function SignupPage() {
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-fg mb-1.5">
+              <label htmlFor="business-name" className="block text-sm font-medium text-fg mb-1.5">
                 Business name
               </label>
               <input
+                id="business-name"
                 type="text"
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
@@ -136,10 +128,11 @@ export default function SignupPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-fg mb-1.5">
+              <label htmlFor="email" className="block text-sm font-medium text-fg mb-1.5">
                 Work email
               </label>
               <input
+                id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -151,11 +144,12 @@ export default function SignupPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-fg mb-1.5">
+              <label htmlFor="password" className="block text-sm font-medium text-fg mb-1.5">
                 Password
               </label>
               <div className="relative">
                 <input
+                  id="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -167,6 +161,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg transition-colors duration-150"
                   disabled={loading}
                 >
@@ -176,15 +171,15 @@ export default function SignupPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-fg mb-1.5">
+              <label htmlFor="confirm-password" className="block text-sm font-medium text-fg mb-1.5">
                 Confirm password
               </label>
               <div className="relative">
                 <input
+                  id="confirm-password"
                   type={showConfirm ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
                   className={`${inputClass} pr-10`}
                   required
                   disabled={loading}
@@ -192,6 +187,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
+                  aria-label={showConfirm ? "Hide password" : "Show password"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-3 hover:text-fg transition-colors duration-150"
                   disabled={loading}
                 >
@@ -236,7 +232,7 @@ export default function SignupPage() {
               to="/login"
               className="text-brand hover:text-brand-hover transition-colors duration-150"
             >
-              Log in
+              Sign in
             </Link>
           </p>
         </div>

@@ -2,9 +2,9 @@ import { apiClient } from '@/services/api-client';
 import type { User, AuthResponse, SessionResponse } from '@/types';
 
 export const authApi = {
-  async login(email: string, password: string): Promise<AuthResponse> {
+  async login(email: string, password: string, remember = true): Promise<AuthResponse> {
     const result = await apiClient.post<AuthResponse>('/auth/login', { email, password });
-    apiClient.setToken(result.token);
+    apiClient.setSession(result.token, result.refresh_token, remember);
     return result;
   },
 
@@ -20,7 +20,7 @@ export const authApi = {
       business_name: businessName,
       username,
     });
-    apiClient.setToken(result.token);
+    apiClient.setSession(result.token, result.refresh_token);
     return result;
   },
 
@@ -40,6 +40,14 @@ export const authApi = {
       current_password: currentPassword,
       new_password: newPassword,
     });
+  },
+
+  async forgotPassword(email: string): Promise<void> {
+    await apiClient.post('/auth/forgot-password', { email });
+  },
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await apiClient.post('/auth/reset-password', { token, new_password: newPassword });
   },
 
   async logout(): Promise<void> {

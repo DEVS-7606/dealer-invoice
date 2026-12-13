@@ -2,16 +2,18 @@ import { createBrowserRouter, redirect } from "react-router-dom";
 import { Layout } from "@/shared/components/Layout";
 import LoginPage from "@/features/auth/pages/LoginPage";
 import SignupPage from "@/features/auth/pages/SignupPage";
+import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/features/auth/pages/ResetPasswordPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import InvoicesPage from "@/features/invoices/pages/InvoicesPage";
 import InvoiceDetailPage from "@/features/invoices/pages/InvoiceDetailPage";
 import VendorsPage from "@/features/vendors/pages/VendorsPage";
 import SettingsPage from "@/features/settings/pages/SettingsPage";
 import { authApi } from "@/services/auth.api";
+import { apiClient } from "@/services/api-client";
 
 async function requireAuth() {
-  const token = localStorage.getItem("auth_token");
-  if (!token) {
+  if (!apiClient.getToken()) {
     return redirect("/login");
   }
 
@@ -27,8 +29,7 @@ async function requireAuth() {
 }
 
 async function requireGuest() {
-  const token = localStorage.getItem("auth_token");
-  if (!token) {
+  if (!apiClient.getToken()) {
     return null;
   }
 
@@ -53,6 +54,16 @@ export const router = createBrowserRouter([
     path: "/signup",
     element: <SignupPage />,
     loader: requireGuest,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPasswordPage />,
+    loader: requireGuest,
+  },
+  {
+    // No guard: the link works whether or not someone is signed in on this browser
+    path: "/reset-password",
+    element: <ResetPasswordPage />,
   },
   {
     path: "/",

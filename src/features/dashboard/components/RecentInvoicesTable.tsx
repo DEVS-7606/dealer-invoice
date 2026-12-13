@@ -1,5 +1,4 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { Card } from '@/shared/components/atoms/Card';
 import { StatusBadge } from '@/shared/components/molecules/StatusBadge';
 import { formatCurrency, formatDate } from '@/utils/formatters';
@@ -20,9 +19,9 @@ export function RecentInvoicesTable({ invoices }: RecentInvoicesTableProps) {
         <h2 className="text-base font-medium text-fg">Recent invoices</h2>
         <Link
           to="/invoices"
-          className="flex items-center gap-1 text-sm text-brand hover:text-brand-hover transition-colors duration-150"
+          className="text-sm text-brand hover:text-brand-hover transition-colors duration-150"
         >
-          View all <ArrowRight size={14} strokeWidth={1.5} />
+          All invoices
         </Link>
       </div>
 
@@ -58,7 +57,7 @@ export function RecentInvoicesTable({ invoices }: RecentInvoicesTableProps) {
                   {invoice.due_date ? formatDate(invoice.due_date) : '—'}
                 </td>
                 <td className="px-6 h-12 text-sm text-fg text-right">
-                  {formatCurrency(invoice.total_amount || 0)}
+                  {formatCurrency(invoice.total_amount || 0, invoice.currency)}
                 </td>
                 <td className="px-6 h-12">
                   <StatusBadge status={invoice.status} />

@@ -1,17 +1,20 @@
 import { format, parseISO } from 'date-fns';
 
 export function formatCurrency(amount: number, currency: string = 'INR'): string {
-  if (currency === 'INR') {
-    return `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  try {
+    // Lakh/crore grouping only for rupees
+    return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency }).format(amount);
+  } catch {
+    // Unknown code (e.g. read off a PDF): show the code itself
+    return `${currency} ${amount.toFixed(2)}`;
   }
-  return `${currency} ${amount.toFixed(2)}`;
 }
 
 export function formatDate(date: string | Date, formatStr: string = 'dd MMM yyyy'): string {
   try {
     const dateObj = typeof date === 'string' ? parseISO(date) : date;
     return format(dateObj, formatStr);
-  } catch (error) {
+  } catch {
     return 'Invalid date';
   }
 }
@@ -20,7 +23,7 @@ export function formatDateForInput(date: string | Date): string {
   try {
     const dateObj = typeof date === 'string' ? parseISO(date) : date;
     return format(dateObj, 'yyyy-MM-dd');
-  } catch (error) {
+  } catch {
     return '';
   }
 }

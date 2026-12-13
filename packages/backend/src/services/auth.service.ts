@@ -1,9 +1,23 @@
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { buildForwardingEmail } from "../utils/formatters.js";
 import { UnauthorizedError } from "../errors/AppError.js";
+import { env } from "../config/env.js";
+import { sendEmail } from "./email.service.js";
 import type { User } from "@invoice-management/shared";
 
 const authRepository = new AuthRepository();
+
+// shortcut: per-instance memory, so each Vercel instance throttles on its own; move to a table if abused
+const lastResetEmail = new Map<string, number>();
+
+/** At most one reset email per address per minute, so the form can't flood an inbox */
+export function allowResetEmail(email: string, now = Date.now()): boolean {
+  const key = email.trim().toLowerCase();
+  if (now - (lastResetEmail.get(key) ?? -Infinity) < 60_000) return false;
+  if (lastResetEmail.size > 10_000) lastResetEmail.clear();
+  lastResetEmail.set(key, now);
+  return true;
+}
 
 export class AuthService {
   async login(email: string, password: string) {
@@ -18,7 +32,11 @@ export class AuthService {
       forwarding_email: buildForwardingEmail(data.user.id),
     };
 
-    return { user, token: data.session.access_token };
+    return {
+      user,
+      token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+    };
   }
 
   async signup(
@@ -44,7 +62,11 @@ export class AuthService {
       forwarding_email: buildForwardingEmail(data.user.id),
     };
 
-    return { user, token: data.session?.access_token || "" };
+    return {
+      user,
+      token: data.session?.access_token || "",
+      refresh_token: data.session?.refresh_token || "",
+    };
   }
 
   async getSession(accessToken: string) {
@@ -74,6 +96,35 @@ export class AuthService {
       throw new UnauthorizedError("Current password is incorrect");
     }
     await authRepository.updatePassword(supabaseUser.id, newPassword);
+  }
+
+  async refresh(refreshToken: string) {
+    const session = await authRepository.refreshSession(refreshToken);
+    return { token: session.access_token, refresh_token: session.refresh_token };
+  }
+
+  /** Answers the same way whether or not the account exists, so it can't be used to find accounts */
+  async requestPasswordReset(email: string) {
+    if (!allowResetEmail(email)) return;
+    const token = await authRepository.createRecoveryToken(email);
+    if (!token) return;
+
+    // Built from config, never from the request, so a forged Origin can't redirect the link
+    const link = `${env.frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
+    try {
+      await sendEmail({
+        to: email,
+        subject: "Reset your Dealers Invoice password",
+        text: `Open this link to choose a new password:\n\n${link}\n\nThe link works once. If you didn't ask to reset your password, ignore this email.`,
+      });
+    } catch (error) {
+      console.error("[Auth] Reset email failed:", error);
+    }
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    const userId = await authRepository.verifyRecoveryToken(token);
+    await authRepository.updatePassword(userId, newPassword);
   }
 
   private toUser(

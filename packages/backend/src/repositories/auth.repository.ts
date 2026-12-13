@@ -112,6 +112,51 @@ export class AuthRepository {
     return data;
   }
 
+  async refreshSession(refreshToken: string) {
+    const { data, error } = await authClient.auth.refreshSession({
+      refresh_token: refreshToken,
+    });
+
+    if (error || !data.session) {
+      throw new UnauthorizedError("Session expired, sign in again");
+    }
+
+    return data.session;
+  }
+
+  /** One-time token for our own reset link; null when no account has this email */
+  async createRecoveryToken(email: string): Promise<string | null> {
+    const { data, error } = await supabase.auth.admin.generateLink({
+      type: "recovery",
+      email,
+    });
+
+    if (error) {
+      console.warn("[Auth] No recovery link:", error.message);
+      return null;
+    }
+
+    return data.properties.hashed_token;
+  }
+
+  /** Spends the token and returns whose it was */
+  async verifyRecoveryToken(tokenHash: string): Promise<string> {
+    const { data, error } = await authClient.auth.verifyOtp({
+      type: "recovery",
+      token_hash: tokenHash,
+    });
+
+    if (error || !data.user) {
+      throw new AppError(
+        400,
+        "INVALID_RESET_LINK",
+        "This reset link is invalid or has expired. Request a new one.",
+      );
+    }
+
+    return data.user.id;
+  }
+
   async updatePassword(userId: string, password: string) {
     const { error } = await supabase.auth.admin.updateUserById(userId, {
       password,

@@ -31,7 +31,6 @@ export default function SettingsPage() {
     <div className="p-8 max-w-[1400px] mx-auto">
       <PageHeader
         title="Settings"
-        subtitle="Manage your account and application settings"
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -156,7 +155,7 @@ function ProfileSettings({ user }: { user: UserType }) {
   };
 
   return (
-    <SettingsCard title="Profile settings">
+    <SettingsCard title="Profile">
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
@@ -276,7 +275,7 @@ function BusinessSettings({ user }: { user: UserType }) {
   };
 
   return (
-    <SettingsCard title="Business information">
+    <SettingsCard title="Business">
       <form onSubmit={handleSubmit} className="space-y-6">
         <Input
           label="Business name"
@@ -312,7 +311,6 @@ function EmailSettings({ user }: { user: UserType }) {
             Your forwarding email
           </h3>
           <div className="flex items-center gap-3 p-4 bg-raised border border-line rounded-lg">
-            <Mail size={20} className="text-brand shrink-0" />
             <span className="flex-1 text-sm font-mono text-fg-2">
               {user.forwarding_email}
             </span>
@@ -323,7 +321,7 @@ function EmailSettings({ user }: { user: UserType }) {
               {copied ? (
                 <>
                   <Check size={16} className="text-st-paid" />
-                  Copied!
+                  Copied
                 </>
               ) : (
                 <>
@@ -333,15 +331,12 @@ function EmailSettings({ user }: { user: UserType }) {
               )}
             </button>
           </div>
-          <p className="text-xs text-fg-3 mt-2">
-            Forward your invoice emails to this address for automatic processing
-          </p>
         </div>
 
         {/* Instructions */}
         <div>
           <h3 className="text-sm font-medium text-fg mb-4">
-            How to Set Up
+            How to set up
           </h3>
           <div className="space-y-4">
             <div className="flex gap-4">
@@ -349,12 +344,8 @@ function EmailSettings({ user }: { user: UserType }) {
                 1
               </div>
               <div>
-                <div className="text-sm font-medium text-fg mb-1">
+                <div className="text-sm font-medium text-fg pt-1.5">
                   Copy your forwarding email
-                </div>
-                <div className="text-sm text-fg-2">
-                  Click the copy button above to copy your unique forwarding
-                  email address
                 </div>
               </div>
             </div>
@@ -368,7 +359,7 @@ function EmailSettings({ user }: { user: UserType }) {
                 </div>
                 <div className="text-sm text-fg-2">
                   In your email client (Gmail, Outlook, etc.), set up a filter
-                  to automatically forward invoice emails to this address
+                  that forwards invoice emails to this address
                 </div>
               </div>
             </div>
@@ -392,11 +383,11 @@ function EmailSettings({ user }: { user: UserType }) {
         {/* Gmail Instructions */}
         <div className="bg-raised border border-line rounded-lg p-4">
           <h4 className="text-sm font-medium text-fg mb-2">
-            Gmail setup instructions
+            Gmail setup
           </h4>
           <ol className="text-sm text-fg-2 space-y-1 list-decimal list-inside">
             <li>Open Gmail Settings → Forwarding and POP/IMAP → "Add a forwarding address"</li>
-            <li>Paste your forwarding email. We'll email you Gmail's confirmation code within a minute; enter it there</li>
+            <li>Paste your forwarding email. We'll email you Gmail's confirmation code; enter it there</li>
             <li>Go to Filters and Blocked Addresses → "Create a new filter"</li>
             <li>In "Has the words" field, enter: invoice OR bill</li>
             <li>Click "Create filter"</li>
