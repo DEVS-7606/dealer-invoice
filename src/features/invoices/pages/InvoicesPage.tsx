@@ -97,7 +97,6 @@ export default function InvoicesPage() {
     <div className="p-8 max-w-[1400px] mx-auto">
       <PageHeader
         title="Invoices"
-        subtitle="Manage and track all your invoices"
         action={
           <Button
             icon={<Plus size={16} />}
@@ -290,6 +289,7 @@ export default function InvoicesPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                aria-label="Previous page"
                 disabled={currentPage === 1}
                 className="p-2 border border-line rounded-lg text-fg-2 hover:bg-raised disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
@@ -317,6 +317,7 @@ export default function InvoicesPage() {
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
                 }
                 disabled={currentPage === totalPages}
+                aria-label="Next page"
                 className="p-2 border border-line rounded-lg text-fg-2 hover:bg-raised disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronRight size={16} />

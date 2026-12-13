@@ -12,15 +12,10 @@ import { formatCurrency, formatDate } from "@/utils/formatters";
 import {
   AlertTriangle,
   ArrowLeft,
-  Building2,
-  Calendar,
   CheckCircle,
   Download,
   Edit,
   FileText,
-  Mail,
-  MapPin,
-  Phone,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
@@ -37,7 +32,7 @@ export default function InvoiceDetailPage() {
   const [isSavingPayment, setIsSavingPayment] = useState(false);
 
   const handleDelete = async () => {
-    if (!id || !confirm("Are you sure you want to delete this invoice?"))
+    if (!id || !confirm("Delete this invoice? This can't be undone."))
       return;
     try {
       await invoiceApi.remove(id);
@@ -115,7 +110,7 @@ export default function InvoiceDetailPage() {
           />
           <div className="text-center mt-6">
             <Link to="/invoices">
-              <Button icon={<ArrowLeft size={16} />}>Back to Invoices</Button>
+              <Button icon={<ArrowLeft size={16} />}>Back to invoices</Button>
             </Link>
           </div>
         </Card>
@@ -131,7 +126,7 @@ export default function InvoiceDetailPage() {
           className="inline-flex items-center gap-2 text-sm text-fg-2 hover:text-fg mb-4"
         >
           <ArrowLeft size={16} />
-          Back to Invoices
+          Back to invoices
         </Link>
         <div className="flex items-start justify-between">
           <div>
@@ -190,8 +185,7 @@ export default function InvoiceDetailPage() {
                 </div>
                 <div>
                   <div className="text-xs text-fg-3 mb-1">Invoice date</div>
-                  <div className="text-sm font-medium text-fg flex items-center gap-2">
-                    <Calendar size={14} className="text-fg-3" />
+                  <div className="text-sm font-medium text-fg">
                     {invoice.invoice_date
                       ? formatDate(invoice.invoice_date)
                       : "-"}
@@ -199,8 +193,7 @@ export default function InvoiceDetailPage() {
                 </div>
                 <div>
                   <div className="text-xs text-fg-3 mb-1">Due date</div>
-                  <div className="text-sm font-medium text-fg flex items-center gap-2">
-                    <Calendar size={14} className="text-fg-3" />
+                  <div className="text-sm font-medium text-fg">
                     {invoice.due_date ? formatDate(invoice.due_date) : "-"}
                   </div>
                 </div>
@@ -216,13 +209,10 @@ export default function InvoiceDetailPage() {
 
           <Card>
             <CardContent>
-              <h2 className="text-lg font-medium text-fg mb-6 flex items-center gap-2">
-                <Building2 size={20} />
-                Vendor information
-              </h2>
+              <h2 className="text-lg font-medium text-fg mb-6">Vendor</h2>
               <div className="space-y-4">
                 <div>
-                  <div className="text-xs text-fg-3 mb-1">Vendor name</div>
+                  <div className="text-xs text-fg-3 mb-1">Name</div>
                   <div className="text-sm font-medium text-fg">
                     {invoice.vendor?.name || "Unknown vendor"}
                   </div>
@@ -230,9 +220,7 @@ export default function InvoiceDetailPage() {
                 <div className="grid grid-cols-2 gap-4">
                   {invoice.vendor?.email && (
                     <div>
-                      <div className="text-xs text-fg-3 mb-1 flex items-center gap-1">
-                        <Mail size={12} /> Email
-                      </div>
+                      <div className="text-xs text-fg-3 mb-1">Email</div>
                       <div className="text-sm text-fg">
                         {invoice.vendor.email}
                       </div>
@@ -240,9 +228,7 @@ export default function InvoiceDetailPage() {
                   )}
                   {invoice.vendor?.phone && (
                     <div>
-                      <div className="text-xs text-fg-3 mb-1 flex items-center gap-1">
-                        <Phone size={12} /> Phone
-                      </div>
+                      <div className="text-xs text-fg-3 mb-1">Phone</div>
                       <div className="text-sm text-fg">
                         {invoice.vendor.phone}
                       </div>
@@ -251,9 +237,7 @@ export default function InvoiceDetailPage() {
                 </div>
                 {invoice.vendor?.address && (
                   <div>
-                    <div className="text-xs text-fg-3 mb-1 flex items-center gap-1">
-                      <MapPin size={12} /> Address
-                    </div>
+                    <div className="text-xs text-fg-3 mb-1">Address</div>
                     <div className="text-sm text-fg">
                       {invoice.vendor.address}
                     </div>
@@ -366,10 +350,7 @@ export default function InvoiceDetailPage() {
         <div className="space-y-6">
           {invoice.status === "paid" && invoice.payment_reference && (
             <div className="bg-st-paid/5 border border-st-paid/20 rounded-xl p-6">
-              <h3 className="text-sm font-medium text-st-paid mb-4 flex items-center gap-2">
-                <CheckCircle size={16} />
-                Paid
-              </h3>
+              <h3 className="text-sm font-medium text-st-paid mb-4">Paid</h3>
               <div className="space-y-3">
                 {invoice.paid_at && (
                   <div>
@@ -439,7 +420,7 @@ export default function InvoiceDetailPage() {
           <Card>
             <CardContent>
               <h3 className="text-sm font-medium text-fg mb-4">
-                Quick actions
+                Actions
               </h3>
               <div className="space-y-2">
                 {invoice.status !== "paid" && (
@@ -451,7 +432,7 @@ export default function InvoiceDetailPage() {
                     }
                     className="w-full justify-center bg-st-paid hover:bg-st-paid/90"
                   >
-                    Mark as Paid
+                    Mark as paid
                   </Button>
                 )}
                 {invoice.file_url && (

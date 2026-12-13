@@ -44,7 +44,7 @@ export function VendorModal({ vendor, onClose, onSave }: VendorModalProps) {
     <Modal
       isOpen
       onClose={onClose}
-      title={vendor ? 'Edit Vendor' : 'Add New Vendor'}
+      title={vendor ? 'Edit vendor' : 'Add vendor'}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -106,8 +106,9 @@ export function VendorModal({ vendor, onClose, onSave }: VendorModalProps) {
               placeholder="30"
             />
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-fg-2">Status</label>
+              <label htmlFor="vendor-status" className="block text-sm font-medium text-fg-2">Status</label>
               <select
+                id="vendor-status"
                 value={formData.is_active ? 'active' : 'inactive'}
                 onChange={(e) => updateField('is_active', e.target.value === 'active')}
                 className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
@@ -117,11 +118,11 @@ export function VendorModal({ vendor, onClose, onSave }: VendorModalProps) {
               </select>
             </div>
             <div className="md:col-span-2 space-y-1">
-              <label className="block text-sm font-medium text-fg-2">Notes</label>
+              <label htmlFor="vendor-notes" className="block text-sm font-medium text-fg-2">Notes</label>
               <textarea
+                id="vendor-notes"
                 value={formData.notes}
                 onChange={(e) => updateField('notes', e.target.value)}
-                placeholder="Notes about this vendor"
                 rows={3}
                 className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-3 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
               />

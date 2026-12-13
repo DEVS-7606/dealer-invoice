@@ -76,12 +76,6 @@ export default function LoginPage() {
               <p className="text-xs text-rail-fg-3">Extracted from email</p>
             </div>
           </div>
-
-          <ul className="mt-8 space-y-2 text-sm text-rail-fg-2">
-            <li>Invoice data extracted from forwarded email</li>
-            <li>Payment status tracked as it changes</li>
-            <li>Overdue alerts sent automatically</li>
-          </ul>
         </div>
 
         <p className="text-rail-fg-3 text-xs">© 2026 Dealers Invoice</p>
@@ -97,9 +91,6 @@ export default function LoginPage() {
           <h1 className="text-3xl font-medium leading-tight text-fg">
             Sign in
           </h1>
-          <p className="mt-1 text-sm text-fg-3">
-            Use your Dealers Invoice account
-          </p>
 
           {error && (
             <div
@@ -143,7 +134,6 @@ export default function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
                   className={`${inputClass} pr-10`}
                   required
                   disabled={loading}

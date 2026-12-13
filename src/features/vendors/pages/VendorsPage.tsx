@@ -59,7 +59,7 @@ export default function VendorsPage() {
   };
 
   const handleDelete = async (vendorId: string) => {
-    if (confirm("Are you sure you want to delete this vendor?")) {
+    if (confirm("Delete this vendor?")) {
       try {
         await vendorApi.remove(vendorId);
         refetch();
@@ -99,7 +99,6 @@ export default function VendorsPage() {
     <div className="p-8 max-w-[1400px] mx-auto">
       <PageHeader
         title="Vendors"
-        subtitle="Manage your vendor relationships"
         action={
           <Button
             icon={<Plus size={16} />}
@@ -190,12 +189,14 @@ export default function VendorsPage() {
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => handleEdit(vendor)}
+                    aria-label={`Edit ${vendor.name}`}
                     className="p-2 text-fg-3 hover:text-brand hover:bg-brand/5 rounded-lg transition-colors"
                   >
                     <Edit size={16} />
                   </button>
                   <button
                     onClick={() => handleDelete(vendor.id)}
+                    aria-label={`Delete ${vendor.name}`}
                     className="p-2 text-fg-3 hover:text-st-overdue hover:bg-st-overdue/5 rounded-lg transition-colors"
                   >
                     <Trash2 size={16} />
@@ -236,7 +237,7 @@ export default function VendorsPage() {
               {vendor.default_payment_terms_days != null && (
                 <div className="mt-2">
                   <div className="text-xs text-fg-3">
-                    Payment Terms: {vendor.default_payment_terms_days} days
+                    Payment terms: {vendor.default_payment_terms_days} days
                   </div>
                 </div>
               )}

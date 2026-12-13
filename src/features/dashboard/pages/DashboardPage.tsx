@@ -123,22 +123,18 @@ export default function DashboardPage() {
         <StatCard
           title="Total invoices"
           value={totalInvoices}
-          subtitle="All time"
         />
         <StatCard
           title="Unpaid amount"
           value={formatCurrency(stats?.unpaid_amount ?? 0)}
-          subtitle={`${unpaidCount} unpaid invoices`}
         />
         <StatCard
           title="Overdue amount"
           value={formatCurrency(stats?.overdue_amount ?? 0)}
-          subtitle={`${overdueCount} overdue invoices`}
         />
         <StatCard
           title="Paid this month"
           value={formatCurrency(stats?.paid_this_month ?? 0)}
-          subtitle={`${paidCount} paid in total`}
         />
       </div>
 
@@ -150,10 +146,9 @@ export default function DashboardPage() {
         <div className="space-y-6">
           <Card>
             <CardContent>
-              <h2 className="text-base font-medium text-fg">Get started</h2>
-              <p className="mt-1 text-sm text-fg-3 mb-5">
-                Forward invoices to your own address
-              </p>
+              <h2 className="text-base font-medium text-fg mb-4">
+                Forwarding address
+              </h2>
 
               <div className="flex items-center gap-2 bg-raised border border-line rounded-lg pl-3 pr-1 h-10 mb-6">
                 <span className="text-sm text-fg flex-1 truncate font-mono">
@@ -176,7 +171,6 @@ export default function DashboardPage() {
                 {[
                   {
                     title: "Forward invoice email",
-                    desc: "Forward any supplier invoice email to your address",
                   },
                   {
                     title: "Wait for processing",
@@ -184,20 +178,22 @@ export default function DashboardPage() {
                   },
                   {
                     title: "Review in dashboard",
-                    desc: "Verify the extracted data and manage payment status",
+                    desc: "Check the data, then mark invoices as paid",
                   },
-                ].map((step, i) => (
+                ].map((step: { title: string; desc?: string }, i) => (
                   <li key={step.title} className="flex gap-3">
-                    <span className="font-mono text-xs text-fg-3 pt-0.5 w-5 shrink-0">
-                      {String(i + 1).padStart(2, "0")}
+                    <span className="text-sm text-fg-3 w-4 shrink-0">
+                      {i + 1}
                     </span>
                     <div>
                       <div className="text-sm font-medium text-fg">
                         {step.title}
                       </div>
-                      <div className="text-sm text-fg-3 mt-0.5">
-                        {step.desc}
-                      </div>
+                      {step.desc && (
+                        <div className="text-sm text-fg-3 mt-0.5">
+                          {step.desc}
+                        </div>
+                      )}
                     </div>
                   </li>
                 ))}

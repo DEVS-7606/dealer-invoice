@@ -145,7 +145,7 @@ export function AddInvoiceModal({
     <Modal
       isOpen
       onClose={onClose}
-      title={isEdit ? "Edit invoice" : "Add new invoice"}
+      title={isEdit ? "Edit invoice" : "Add invoice"}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -156,12 +156,13 @@ export function AddInvoiceModal({
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Invoice Number *
+              <label htmlFor="inv-number" className="block text-sm font-medium text-fg-2 mb-1.5">
+                Invoice number *
               </label>
               <input
                 type="text"
                 value={formData.invoiceNumber}
+                id="inv-number"
                 onChange={(e) =>
                   setFormData({ ...formData, invoiceNumber: e.target.value })
                 }
@@ -171,11 +172,12 @@ export function AddInvoiceModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+              <label htmlFor="inv-vendor" className="block text-sm font-medium text-fg-2 mb-1.5">
                 Vendor *
               </label>
               <select
                 value={formData.vendorId}
+                id="inv-vendor"
                 onChange={(e) =>
                   setFormData({ ...formData, vendorId: e.target.value })
                 }
@@ -193,12 +195,13 @@ export function AddInvoiceModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Invoice Date *
+              <label htmlFor="inv-date" className="block text-sm font-medium text-fg-2 mb-1.5">
+                Invoice date *
               </label>
               <input
                 type="date"
                 value={formData.invoiceDate}
+                id="inv-date"
                 onChange={(e) =>
                   setFormData({ ...formData, invoiceDate: e.target.value })
                 }
@@ -207,12 +210,13 @@ export function AddInvoiceModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
-                Due Date *
+              <label htmlFor="inv-due" className="block text-sm font-medium text-fg-2 mb-1.5">
+                Due date *
               </label>
               <input
                 type="date"
                 value={formData.dueDate}
+                id="inv-due"
                 onChange={(e) =>
                   setFormData({ ...formData, dueDate: e.target.value })
                 }
@@ -221,11 +225,12 @@ export function AddInvoiceModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+              <label htmlFor="inv-currency" className="block text-sm font-medium text-fg-2 mb-1.5">
                 Currency
               </label>
               <select
                 value={formData.currency}
+                id="inv-currency"
                 onChange={(e) =>
                   setFormData({ ...formData, currency: e.target.value })
                 }
@@ -237,11 +242,12 @@ export function AddInvoiceModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-fg-2 mb-1.5">
+              <label htmlFor="inv-tax" className="block text-sm font-medium text-fg-2 mb-1.5">
                 Tax type
               </label>
               <select
                 value={formData.taxType}
+                id="inv-tax"
                 onChange={(e) =>
                   setFormData({ ...formData, taxType: e.target.value })
                 }
@@ -279,6 +285,7 @@ export function AddInvoiceModal({
                         updateItem(item.id, "description", e.target.value)
                       }
                       placeholder="Item description"
+                      aria-label="Description"
                       className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                       required
                     />
@@ -295,6 +302,7 @@ export function AddInvoiceModal({
                         )
                       }
                       placeholder="Qty"
+                      aria-label="Quantity"
                       min="1"
                       step="1"
                       className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
@@ -313,6 +321,7 @@ export function AddInvoiceModal({
                         )
                       }
                       placeholder="Price"
+                      aria-label="Unit price"
                       min="0"
                       step="0.01"
                       className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
@@ -324,6 +333,7 @@ export function AddInvoiceModal({
                       type="text"
                       value={`₹${item.amount.toFixed(2)}`}
                       readOnly
+                      aria-label="Amount"
                       className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm bg-raised text-fg-2"
                     />
                   </div>
@@ -332,6 +342,7 @@ export function AddInvoiceModal({
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
+                    aria-label="Remove item"
                     className="p-2.5 text-fg-3 hover:text-st-overdue hover:bg-st-overdue/5 rounded-lg transition-colors"
                   >
                     <Trash2 size={16} />
@@ -393,15 +404,15 @@ export function AddInvoiceModal({
 
         {/* Notes */}
         <div>
-          <label className="block text-sm font-medium text-fg-2 mb-1.5">
+          <label htmlFor="inv-notes" className="block text-sm font-medium text-fg-2 mb-1.5">
             Notes
           </label>
           <textarea
             value={formData.notes}
+            id="inv-notes"
             onChange={(e) =>
               setFormData({ ...formData, notes: e.target.value })
             }
-            placeholder="Notes"
             rows={3}
             className="w-full px-3.5 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
