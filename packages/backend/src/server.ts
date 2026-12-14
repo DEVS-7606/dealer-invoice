@@ -16,6 +16,10 @@ const allowedOrigins = [
   "https://www.dealerinvoice.co.in",
   "https://dealerinvoice.co.in",
   "https://projects-nu-lemon.vercel.app",
+  // This deployment's own Vercel URLs (set by Vercel), so a preview can call its own API
+  ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    .filter(Boolean)
+    .map((host) => `https://${host}`),
 ].filter(Boolean);
 
 app.use(
@@ -29,6 +33,8 @@ app.use(
       }
     },
     credentials: true,
+    // Browsers re-check cross-origin permission before each call unless told to cache it
+    maxAge: 7200,
   }),
 );
 app.use(express.json());

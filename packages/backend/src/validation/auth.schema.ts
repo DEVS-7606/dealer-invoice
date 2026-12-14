@@ -32,7 +32,8 @@ export const refreshSchema = z.object({
   refresh_token: z.string().min(1, "Refresh token is required"),
 });
 
-export const forgotPasswordSchema = z.object({
+/** Forgot password and resend confirmation */
+export const emailSchema = z.object({
   email: z.string().email("Invalid email address"),
 });
 

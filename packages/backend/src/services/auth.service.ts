@@ -8,14 +8,14 @@ import type { User } from "@invoice-management/shared";
 const authRepository = new AuthRepository();
 
 // shortcut: per-instance memory, so each Vercel instance throttles on its own; move to a table if abused
-const lastResetEmail = new Map<string, number>();
+const lastAuthEmail = new Map<string, number>();
 
-/** At most one reset email per address per minute, so the form can't flood an inbox */
-export function allowResetEmail(email: string, now = Date.now()): boolean {
+/** At most one reset or confirmation email per address per minute, so the forms can't flood an inbox */
+export function allowAuthEmail(email: string, now = Date.now()): boolean {
   const key = email.trim().toLowerCase();
-  if (now - (lastResetEmail.get(key) ?? -Infinity) < 60_000) return false;
-  if (lastResetEmail.size > 10_000) lastResetEmail.clear();
-  lastResetEmail.set(key, now);
+  if (now - (lastAuthEmail.get(key) ?? -Infinity) < 60_000) return false;
+  if (lastAuthEmail.size > 10_000) lastAuthEmail.clear();
+  lastAuthEmail.set(key, now);
   return true;
 }
 
@@ -105,7 +105,7 @@ export class AuthService {
 
   /** Answers the same way whether or not the account exists, so it can't be used to find accounts */
   async requestPasswordReset(email: string) {
-    if (!allowResetEmail(email)) return;
+    if (!allowAuthEmail(email)) return;
     const token = await authRepository.createRecoveryToken(email);
     if (!token) return;
 
@@ -120,6 +120,11 @@ export class AuthService {
     } catch (error) {
       console.error("[Auth] Reset email failed:", error);
     }
+  }
+
+  async resendConfirmation(email: string) {
+    if (!allowAuthEmail(email)) return;
+    await authRepository.resendConfirmation(email);
   }
 
   async resetPassword(token: string, newPassword: string) {

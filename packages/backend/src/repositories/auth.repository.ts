@@ -1,5 +1,6 @@
 import { authClient, supabase } from "../config/supabase.js";
 import { AppError, UnauthorizedError } from "../errors/AppError.js";
+import { env } from "../config/env.js";
 
 // Map Supabase auth error codes to proper HTTP status codes
 function mapAuthError(message: string, code?: string): AppError {
@@ -52,7 +53,8 @@ export class AuthRepository {
     const { data, error } = await authClient.auth.signUp({
       email,
       password,
-      options: { data: metadata },
+      // Supabase falls back to its Site URL if this isn't in Auth > URL Configuration > Redirect URLs
+      options: { data: metadata, emailRedirectTo: `${env.frontendUrl}/login?confirmed=1` },
     });
 
     if (error) {
@@ -110,6 +112,17 @@ export class AuthRepository {
     }
 
     return data;
+  }
+
+  async resendConfirmation(email: string) {
+    const { error } = await authClient.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${env.frontendUrl}/login?confirmed=1` },
+    });
+
+    // Logged, not thrown: the answer mustn't reveal whether the account exists
+    if (error) console.warn("[Auth] Confirmation not resent:", error.message);
   }
 
   async refreshSession(refreshToken: string) {
