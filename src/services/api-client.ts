@@ -3,11 +3,14 @@ const API_BASE_URL =
 
 export class ApiError extends Error {
   readonly status: number;
+  /** Server's error code, e.g. EMAIL_NOT_CONFIRMED */
+  readonly code?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 
   get isUnauthorized() {
@@ -27,7 +30,7 @@ export class ApiError extends Error {
 const TOKEN = "auth_token";
 const REFRESH = "refresh_token";
 // A 401 from these means wrong input, not an expired session
-const NO_REFRESH = ["/auth/login", "/auth/signup", "/auth/refresh", "/auth/forgot-password", "/auth/reset-password"];
+const NO_REFRESH = ["/auth/login", "/auth/signup", "/auth/refresh", "/auth/forgot-password", "/auth/reset-password", "/auth/resend-confirmation"];
 
 class ApiClient {
   private baseUrl: string;
@@ -120,6 +123,7 @@ class ApiClient {
       throw new ApiError(
         response.status,
         errorBody.message || `Request failed with status ${response.status}`,
+        errorBody.error,
       );
     }
 

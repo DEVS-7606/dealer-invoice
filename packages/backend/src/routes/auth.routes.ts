@@ -9,7 +9,7 @@ import { authMiddleware } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   changePasswordSchema,
-  forgotPasswordSchema,
+  emailSchema,
   loginSchema,
   refreshSchema,
   resetPasswordSchema,
@@ -40,9 +40,15 @@ router.post(
 );
 router.post(
   "/forgot-password",
-  validate(forgotPasswordSchema),
+  validate(emailSchema),
   (req: Request, res: Response, next: NextFunction) =>
     authController.forgotPassword(req, res, next),
+);
+router.post(
+  "/resend-confirmation",
+  validate(emailSchema),
+  (req: Request, res: Response, next: NextFunction) =>
+    authController.resendConfirmation(req, res, next),
 );
 router.post(
   "/reset-password",

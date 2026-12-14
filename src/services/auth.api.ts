@@ -20,7 +20,8 @@ export const authApi = {
       business_name: businessName,
       username,
     });
-    apiClient.setSession(result.token, result.refresh_token);
+    // No token when the email still needs confirming
+    if (result.token) apiClient.setSession(result.token, result.refresh_token);
     return result;
   },
 
@@ -44,6 +45,10 @@ export const authApi = {
 
   async forgotPassword(email: string): Promise<void> {
     await apiClient.post('/auth/forgot-password', { email });
+  },
+
+  async resendConfirmation(email: string): Promise<void> {
+    await apiClient.post('/auth/resend-confirmation', { email });
   },
 
   async resetPassword(token: string, newPassword: string): Promise<void> {

@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { ApiError } from "@/services/api-client";
+import { ResendConfirmation } from "@/features/auth/components/ResendConfirmation";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -10,12 +12,15 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { signIn } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setUnconfirmed(false);
     setLoading(true);
 
     try {
@@ -23,6 +28,7 @@ export default function LoginPage() {
       navigate("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to sign in");
+      setUnconfirmed(err instanceof ApiError && err.code === "EMAIL_NOT_CONFIRMED");
     } finally {
       setLoading(false);
     }
@@ -92,12 +98,26 @@ export default function LoginPage() {
             Sign in
           </h1>
 
+          {searchParams.has("confirmed") && !error && (
+            <p
+              role="status"
+              className="mt-6 rounded-lg border border-line bg-raised px-3 py-2.5 text-sm text-fg-2"
+            >
+              Email confirmed. Sign in to continue.
+            </p>
+          )}
+
           {error && (
             <div
               role="alert"
               className="mt-6 rounded-lg border border-negative/30 bg-negative/5 px-3 py-2.5 text-sm text-negative"
             >
               {error}
+              {unconfirmed && (
+                <div className="mt-2">
+                  <ResendConfirmation email={email} />
+                </div>
+              )}
             </div>
           )}
 

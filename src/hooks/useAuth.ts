@@ -44,7 +44,7 @@ export function useAuth() {
       metadata?.business_name || "",
       metadata?.username || email.split("@")[0],
     );
-    setUser(result.user);
+    if (result.token) setUser(result.user);
     return result;
   };
 

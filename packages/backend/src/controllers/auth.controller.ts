@@ -91,6 +91,15 @@ export class AuthController {
     }
   }
 
+  async resendConfirmation(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await authService.resendConfirmation(req.body.email);
+      res.json({ data: { message: "If that account still needs confirming, an email is on its way" } });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       await authService.resetPassword(req.body.token, req.body.new_password);
