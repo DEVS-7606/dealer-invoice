@@ -21,7 +21,7 @@ export function SampleInvoiceCard({ className = "" }: { className?: string }) {
         <div>
           <p className="text-xs text-rail-fg-3">Due 12 Dec 2026</p>
           <p className="mt-1 text-2xl font-medium leading-none text-rail-fg">
-            ₹48,210.00
+            ₹48,214.80
           </p>
         </div>
         <p className="text-xs text-rail-fg-3">Extracted from email</p>
