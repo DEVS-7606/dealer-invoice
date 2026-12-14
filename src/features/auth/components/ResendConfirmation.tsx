@@ -17,7 +17,7 @@ export function ResendConfirmation({ email }: { email: string }) {
   if (state === "sent") {
     return (
       <p role="status" className="text-sm text-fg-2">
-        Sent. It can take a few minutes, so check your spam folder too.
+        Sent. If it isn't in your inbox, check spam.
       </p>
     );
   }

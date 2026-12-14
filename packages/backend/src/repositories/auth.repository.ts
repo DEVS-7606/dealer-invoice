@@ -163,7 +163,7 @@ export class AuthRepository {
       throw new AppError(
         400,
         "INVALID_RESET_LINK",
-        "This reset link is invalid or has expired. Request a new one.",
+        "This reset link is invalid or has expired.",
       );
     }
 
