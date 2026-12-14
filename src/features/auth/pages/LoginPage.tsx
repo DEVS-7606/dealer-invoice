@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { SampleInvoiceCard } from "@/features/auth/components/SampleInvoiceCard";
 import { ApiError } from "@/services/api-client";
 import { ResendConfirmation } from "@/features/auth/components/ResendConfirmation";
 
@@ -55,33 +56,7 @@ export default function LoginPage() {
             overdue.
           </p>
 
-          {/* What the product produces: one extracted invoice */}
-          <div
-            className="mt-10 rounded-2xl border border-rail-line bg-rail-raised p-5"
-            aria-hidden="true"
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm text-rail-fg">Sharma Auto Parts</p>
-                <p className="mt-1 font-mono text-xs text-rail-fg-3">
-                  INV-2041
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-2 text-sm text-rail-fg-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-st-unpaid" />
-                Unpaid
-              </span>
-            </div>
-            <div className="mt-6 flex items-end justify-between border-t border-rail-line pt-4">
-              <div>
-                <p className="text-xs text-rail-fg-3">Due 12 Dec 2026</p>
-                <p className="mt-1 text-2xl font-medium leading-none text-rail-fg">
-                  ₹48,210.00
-                </p>
-              </div>
-              <p className="text-xs text-rail-fg-3">Extracted from email</p>
-            </div>
-          </div>
+          <SampleInvoiceCard className="mt-10" />
         </div>
 
         <p className="text-rail-fg-3 text-xs">© 2026 Dealers Invoice</p>

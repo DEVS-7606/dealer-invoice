@@ -1,5 +1,6 @@
 import { createBrowserRouter, redirect } from "react-router-dom";
 import { Layout } from "@/shared/components/Layout";
+import LandingPage from "@/features/landing/pages/LandingPage";
 import LoginPage from "@/features/auth/pages/LoginPage";
 import SignupPage from "@/features/auth/pages/SignupPage";
 import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage";
@@ -66,14 +67,15 @@ export const router = createBrowserRouter([
     element: <ResetPasswordPage />,
   },
   {
+    // Public; signed-in visitors go straight to the dashboard
     path: "/",
+    element: <LandingPage />,
+    loader: requireGuest,
+  },
+  {
     element: <Layout />,
     loader: requireAuth,
     children: [
-      {
-        index: true,
-        loader: () => redirect("/dashboard"),
-      },
       {
         path: "dashboard",
         element: <DashboardPage />,
