@@ -12,11 +12,11 @@ const steps = [
   },
   {
     title: "Check what was read",
-    desc: "Vendor, GSTIN, invoice number, dates, CGST, SGST, IGST and product rows are read from the PDF or photo. Anything unclear is marked Needs review.",
+    desc: "Dealers Invoice reads the vendor, GSTIN, invoice number, dates, CGST, SGST, IGST and product rows from the PDF or photo. It marks anything unclear as Needs review.",
   },
   {
     title: "Track payment",
-    desc: "Mark an invoice paid with the payment date and UTR or cheque number. Unpaid invoices past their due date are marked overdue each day.",
+    desc: "Mark an invoice paid with the payment date and UTR or cheque number. Each day, unpaid invoices past their due date turn overdue.",
   },
 ];
 
