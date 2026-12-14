@@ -1,22 +1,80 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { SampleInvoiceCard } from "@/features/auth/components/SampleInvoiceCard";
+import "../landing.css";
 
-const primaryButton =
-  "inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-brand-hover";
+// Loaded here, not globally, so the app's own screens don't pay for them
+const FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap";
+
+function useLandingFonts() {
+  useEffect(() => {
+    if (document.getElementById("landing-fonts")) return;
+    const link = document.createElement("link");
+    link.id = "landing-fonts";
+    link.rel = "stylesheet";
+    link.href = FONTS_HREF;
+    document.head.appendChild(link);
+  }, []);
+}
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
+
+/** Highlighter mark that sweeps in after `ms` */
+function Mark({ ms, children }: { ms: number; children: React.ReactNode }) {
+  return (
+    <span className="lp-mark" style={delay(ms)}>
+      {children}
+    </span>
+  );
+}
+
+// Each field is marked on the invoice, then appears in the panel 150ms later
+const read = [
+  { label: "Vendor", value: "Sharma Auto Parts", at: 300 },
+  { label: "GSTIN", value: "27AAPFS1234K1Z5", at: 450 },
+  { label: "Invoice", value: "INV-2041", at: 600 },
+  { label: "Due", value: "12 Dec 2026", at: 750 },
+  { label: "CGST + SGST", value: "₹7,354.80", at: 900 },
+  { label: "Total", value: "₹48,214.80", at: 1050 },
+];
+const at = (label: string) => read.find((r) => r.label === label)!.at;
 
 // Every claim here is something the app does today; check the code before adding one
 const steps = [
   {
     title: "Forward the invoice email",
     desc: "Each account gets its own forwarding address. Set up a Gmail filter once and supplier invoices arrive on their own.",
+    exhibit: (
+      <>
+        <span className="lp-sheet-muted">Fwd: Tax invoice INV-2041</span>
+        <span>To invoices-3f9a2c1e@dealerinvoice.co.in</span>
+        <span className="lp-sheet-muted">INV-2041.pdf attached</span>
+      </>
+    ),
   },
   {
     title: "Check what was read",
     desc: "Dealers Invoice reads the vendor, GSTIN, invoice number, dates, CGST, SGST, IGST and product rows from the PDF or photo. It marks anything unclear as Needs review.",
+    exhibit: (
+      <>
+        <span>
+          GSTIN <span className="lp-mark">27AAPFS1234K1Z5</span>
+        </span>
+        <span>
+          Total <span className="lp-mark">₹48,214.80</span>
+        </span>
+      </>
+    ),
   },
   {
     title: "Track payment",
     desc: "Mark an invoice paid with the payment date and UTR or cheque number. Each day, unpaid invoices past their due date turn overdue.",
+    exhibit: (
+      <>
+        <span className="lp-stamp">PAID</span>
+        <span className="lp-sheet-muted">UTR 4198 2213 7765, 10 Dec 2026</span>
+      </>
+    ),
   },
 ];
 
@@ -27,87 +85,193 @@ const extras = [
   { title: "Export", desc: "Download any filtered list of invoices as a CSV file." },
 ];
 
-export default function LandingPage() {
+function HeroInvoice() {
   return (
-    <div className="min-h-screen bg-page">
-      <div className="bg-rail">
-        <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <span className="text-lg font-medium leading-none text-rail-fg">Dealers Invoice</span>
-          <nav className="flex items-center gap-6">
-            <Link
-              to="/login"
-              className="text-sm text-rail-fg-2 transition-colors duration-150 hover:text-rail-fg"
-            >
+    <div
+      className="lp-stage"
+      role="img"
+      aria-label="A supplier's GST tax invoice with the vendor, GSTIN, invoice number, due date, tax and total highlighted, and the same values read into Dealers Invoice"
+    >
+      <div className="lp-paper">
+      <div className="lp-copy lp-copy--yellow" />
+      <div className="lp-copy lp-copy--pink" />
+      <div className="lp-sheet">
+        <div className="lp-sheet-title">TAX INVOICE</div>
+
+        <div className="lp-sheet-block">
+          <div>
+            <Mark ms={at("Vendor")}>Sharma Auto Parts</Mark>
+          </div>
+          <div className="lp-sheet-muted">14 Lamington Road, Mumbai 400007</div>
+          <div>
+            GSTIN <Mark ms={at("GSTIN")}>27AAPFS1234K1Z5</Mark>
+          </div>
+        </div>
+
+        <div className="lp-sheet-block">
+          <div className="lp-sheet-row">
+            <span>
+              Invoice <Mark ms={at("Invoice")}>INV-2041</Mark>
+            </span>
+            <span>Date 12 Nov 2026</span>
+          </div>
+          <div className="lp-sheet-row">
+            <span className="lp-sheet-muted">Bill to Patel Motors, Pune</span>
+            <span>
+              Due <Mark ms={at("Due")}>12 Dec 2026</Mark>
+            </span>
+          </div>
+        </div>
+
+        <div className="lp-sheet-block">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th className="lp-num">Qty</th>
+                <th className="lp-num">Rate</th>
+                <th className="lp-num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Brake pad set</td>
+                <td className="lp-num">12</td>
+                <td className="lp-num">1,450.00</td>
+                <td className="lp-num">17,400.00</td>
+              </tr>
+              <tr>
+                <td>Clutch plate</td>
+                <td className="lp-num">6</td>
+                <td className="lp-num">2,850.00</td>
+                <td className="lp-num">17,100.00</td>
+              </tr>
+              <tr>
+                <td>Air filter</td>
+                <td className="lp-num">20</td>
+                <td className="lp-num">318.00</td>
+                <td className="lp-num">6,360.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div className="lp-sheet-block">
+          <div className="lp-sheet-row">
+            <span className="lp-sheet-muted">Taxable value</span>
+            <span>40,860.00</span>
+          </div>
+          <div className="lp-sheet-row">
+            <span className="lp-sheet-muted">CGST 9% + SGST 9%</span>
+            <Mark ms={at("CGST + SGST")}>7,354.80</Mark>
+          </div>
+        </div>
+
+        <div className="lp-sheet-row lp-sheet-total">
+          <span>Total</span>
+          <Mark ms={at("Total")}>₹48,214.80</Mark>
+        </div>
+      </div>
+      </div>
+
+      <div className="lp-read">
+        <div className="lp-read-title">Read by Dealers Invoice</div>
+        <dl>
+          {read.map(({ label, value, at: ms }) => (
+            <div key={label} className="lp-read-row">
+              <dt style={delay(ms + 150)}>{label}</dt>
+              <dd style={delay(ms + 150)}>{value}</dd>
+            </div>
+          ))}
+          <div className="lp-read-row">
+            <dt style={delay(1350)}>Status</dt>
+            <dd style={delay(1350)} className="lp-unpaid">
+              Unpaid
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+export default function LandingPage() {
+  useLandingFonts();
+
+  return (
+    <div className="lp">
+      <div className="lp-wrap">
+        <header className="lp-header">
+          <span className="lp-wordmark">Dealers Invoice</span>
+          <nav className="lp-nav">
+            <Link to="/login" className="lp-link">
               Sign in
             </Link>
-            {/* Phones get this button in the hero instead: the header is too narrow for both */}
-            <Link to="/signup" className={`${primaryButton} max-sm:hidden`}>
+            <Link to="/signup" className="lp-button">
               Create account
             </Link>
           </nav>
         </header>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-12 md:grid-cols-2 md:pt-20">
+        <section className="lp-hero">
           <div>
-            <h1 className="text-4xl font-medium leading-tight tracking-[-0.02em] text-rail-fg md:text-5xl">
-              Supplier invoices, read and tracked from your inbox
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-rail-fg-2">
+            <h1 className="lp-title">Supplier invoices, read and tracked from your inbox</h1>
+            <p className="lp-lede">
               Forward supplier emails to your own Dealers Invoice address. It
               reads each invoice, tracks what you owe and marks what is overdue.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link to="/signup" className={primaryButton}>
+            <div className="lp-actions">
+              <Link to="/signup" className="lp-button">
                 Create account
               </Link>
-              <Link
-                to="/login"
-                className="inline-flex h-10 items-center rounded-lg border border-rail-line px-4 text-sm text-rail-fg transition-colors duration-150 hover:bg-rail-raised"
-              >
+              <Link to="/login" className="lp-link">
                 Sign in
               </Link>
             </div>
           </div>
-          <SampleInvoiceCard className="w-full max-w-md md:justify-self-end" />
+          <HeroInvoice />
         </section>
       </div>
 
-      <main className="mx-auto max-w-6xl px-6">
-        <section className="py-20">
-          <h2 className="text-2xl font-medium text-fg">How it works</h2>
-          <ol className="mt-10 grid gap-10 md:grid-cols-3">
+      <main className="lp-wrap">
+        <section className="lp-section">
+          <h2 className="lp-h2">How it works</h2>
+          <ol className="lp-steps">
             {steps.map((step, i) => (
-              <li key={step.title}>
-                <span className="text-sm text-fg-3">{i + 1}</span>
-                <h3 className="mt-2 text-base font-medium text-fg">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-2">{step.desc}</p>
+              <li key={step.title} className="lp-step">
+                <span className="lp-step-n">{i + 1}</span>
+                <div className="lp-exhibit" aria-hidden="true">
+                  {step.exhibit}
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="border-t border-line py-20">
-          <h2 className="text-2xl font-medium text-fg">Also included</h2>
-          <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        <section className="lp-section">
+          <h2 className="lp-h2">Also included</h2>
+          <dl className="lp-extras">
             {extras.map((item) => (
               <div key={item.title}>
-                <dt className="text-base font-medium text-fg">{item.title}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-fg-2">{item.desc}</dd>
+                <dt>{item.title}</dt>
+                <dd>{item.desc}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <section className="flex flex-col items-start justify-between gap-6 border-t border-line py-16 md:flex-row md:items-center">
-          <p className="text-lg text-fg">Forward your next supplier invoice and see what it reads.</p>
-          <Link to="/signup" className={`${primaryButton} shrink-0`}>
+        <section className="lp-section lp-closing">
+          <p className="lp-closing-line">Forward your next supplier invoice and see what it reads.</p>
+          <Link to="/signup" className="lp-button">
             Create account
           </Link>
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <p className="mx-auto max-w-6xl px-6 py-8 text-xs text-fg-3">© 2026 Dealers Invoice</p>
+      <footer className="lp-wrap">
+        <p className="lp-footer">© 2026 Dealers Invoice</p>
       </footer>
     </div>
   );

@@ -1,0 +1,422 @@
+/*
+ * Landing page only, everything scoped under .lp.
+ * Direction: a dealer's desk. A Tally-printed GST invoice on a triplicate
+ * bill book, read with a highlighter; carbon-copy blue, stamp red.
+ * One orchestrated moment: the hero invoice gets marked and read on load.
+ */
+.lp {
+  --lp-paper: #ffffff;
+  --lp-ink: #1b1e2c;
+  --lp-ink-2: #4a4e60;
+  --lp-ink-3: #6b6f80;
+  --lp-rule: rgb(27 30 44 / 0.12);
+  --lp-carbon: #2a3590;
+  --lp-carbon-hover: #222b78;
+  --lp-marker: #ffe55c;
+  --lp-pink: #f7e6ec;
+  --lp-yellow: #fbf3cf;
+  --lp-stamp: #c4372f;
+  --lp-display: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
+  --lp-print: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  background: var(--lp-paper);
+  color: var(--lp-ink);
+  min-height: 100vh;
+}
+
+.lp a:focus-visible,
+.lp button:focus-visible {
+  outline: 2px solid var(--lp-carbon);
+  outline-offset: 3px;
+}
+
+.lp-wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Header */
+.lp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4.5rem;
+}
+.lp-wordmark {
+  font-family: var(--lp-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+.lp-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.lp-link {
+  font-size: 0.875rem;
+  color: var(--lp-ink-2);
+  transition: color 150ms ease-out;
+}
+.lp-link:hover {
+  color: var(--lp-ink);
+}
+.lp-button {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--lp-carbon);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color 150ms ease-out;
+}
+.lp-button:hover {
+  background: var(--lp-carbon-hover);
+}
+@media (max-width: 639px) {
+  /* Phones get the hero's button; the header is too narrow for both */
+  .lp-header .lp-button {
+    display: none;
+  }
+}
+
+/* Hero */
+.lp-hero {
+  display: grid;
+  gap: 3.5rem;
+  align-items: center;
+  padding: 3rem 0 5rem;
+}
+@media (min-width: 1200px) {
+  .lp-hero {
+    /* Fixed text column; the invoice takes the rest so its lines don't wrap */
+    grid-template-columns: 27rem 1fr;
+    gap: 4rem;
+    padding: 4.5rem 0 6rem;
+  }
+}
+.lp-title {
+  font-family: var(--lp-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.5vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.lp-lede {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--lp-ink-2);
+}
+.lp-actions {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* The invoice: a printed sheet on the bill book's pink and yellow copies */
+/* Invoice and the read panel: stacked below 1200px, side by side above */
+.lp-stage {
+  display: flex;
+  flex-direction: column;
+  max-width: 34rem;
+  width: 100%;
+  justify-self: center;
+}
+@media (min-width: 1200px) {
+  .lp-stage {
+    flex-direction: row;
+    align-items: flex-end;
+    max-width: none;
+    justify-self: end;
+  }
+}
+/* The copies size themselves to this, not to the whole stage */
+.lp-paper {
+  position: relative;
+  flex: 0 1 24rem;
+}
+.lp-copy {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+}
+.lp-copy--yellow {
+  background: var(--lp-yellow);
+  transform: rotate(4deg) translate(16px, 10px);
+}
+.lp-copy--pink {
+  background: var(--lp-pink);
+  transform: rotate(2deg) translate(8px, 5px);
+}
+.lp-sheet {
+  position: relative;
+  background: var(--lp-paper);
+  border: 1px solid var(--lp-rule);
+  border-radius: 2px;
+  padding: 1.5rem 1.5rem 1.25rem;
+  font-family: var(--lp-print);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--lp-ink);
+  transform: rotate(-1deg);
+}
+.lp-sheet-title {
+  text-align: center;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--lp-rule);
+}
+.lp-sheet-block {
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--lp-rule);
+}
+.lp-sheet-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.lp-sheet-muted {
+  color: var(--lp-ink-3);
+}
+.lp-sheet-total {
+  padding-top: 0.75rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+.lp-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lp-sheet th {
+  font-weight: 400;
+  color: var(--lp-ink-3);
+  text-align: left;
+}
+.lp-sheet td,
+.lp-sheet th {
+  padding: 0.125rem 0;
+}
+.lp-sheet .lp-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Highlighter: sweeps left to right, one field after another */
+.lp-mark {
+  background-image: linear-gradient(var(--lp-marker), var(--lp-marker));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  animation: lp-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes lp-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+/* What Dealers Invoice read: clipped over the sheet's corner */
+.lp-read {
+  position: relative;
+  align-self: flex-end;
+  margin-top: -1rem;
+  flex-shrink: 0;
+  width: min(100%, 17rem);
+  background: var(--lp-carbon);
+  color: #fff;
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.25rem 1rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 1200px) {
+  .lp-read {
+    /* Overlaps only the sheet's right margin, never its figures */
+    margin: 0 0 -2.5rem -1.25rem;
+    /* As wide as its longest row; the sheet takes what's left */
+    width: max-content;
+    padding: 1rem 1rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+.lp-read-title {
+  font-family: var(--lp-display);
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+.lp-read dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+.lp-read-row {
+  display: contents;
+}
+.lp-read dt,
+.lp-read dd {
+  padding: 0.3rem 0;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  animation: lp-appear 300ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+.lp-read dt {
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.68);
+}
+.lp-read dd {
+  white-space: nowrap;
+  padding-left: 1rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lp-unpaid {
+  color: var(--lp-marker);
+}
+@keyframes lp-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Sections */
+.lp-section {
+  padding: 5rem 0;
+  border-top: 1px solid var(--lp-rule);
+}
+.lp-h2 {
+  font-family: var(--lp-display);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.lp-steps {
+  margin-top: 3rem;
+  display: grid;
+  gap: 3rem;
+}
+@media (min-width: 768px) {
+  .lp-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+  }
+}
+.lp-step-n {
+  font-family: var(--lp-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--lp-carbon);
+}
+.lp-step h3 {
+  margin-top: 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.lp-step p {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--lp-ink-2);
+  max-width: 34ch;
+}
+/* Each step's small exhibit, drawn from the same invoice */
+.lp-exhibit {
+  margin-top: 1rem;
+  /* Same height in every step, so the headings below line up */
+  min-height: 7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--lp-rule);
+  border-radius: 0.5rem;
+  font-family: var(--lp-print);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.lp-exhibit .lp-mark {
+  animation: none;
+}
+.lp-stamp {
+  align-self: flex-start;
+  font-family: var(--lp-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  letter-spacing: 0.12em;
+  color: var(--lp-stamp);
+  border: 2px solid var(--lp-stamp);
+  border-radius: 0.25rem;
+  padding: 0 0.5rem;
+  transform: rotate(-6deg);
+  opacity: 0.88;
+}
+
+.lp-extras {
+  margin-top: 2.5rem;
+  display: grid;
+  gap: 2rem 3rem;
+}
+@media (min-width: 640px) {
+  .lp-extras {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.lp-extras dt {
+  font-weight: 500;
+}
+.lp-extras dd {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--lp-ink-2);
+  max-width: 44ch;
+}
+
+.lp-closing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  .lp-closing {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+.lp-closing-line {
+  font-family: var(--lp-display);
+  font-weight: 600;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  max-width: 28ch;
+}
+.lp-footer {
+  /* padding-block only: .lp-wrap owns the side padding */
+  padding-block: 2rem;
+  border-top: 1px solid var(--lp-rule);
+  font-size: 0.75rem;
+  color: var(--lp-ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp *::before,
+  .lp *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
