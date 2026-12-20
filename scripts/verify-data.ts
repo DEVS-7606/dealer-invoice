@@ -50,7 +50,7 @@ async function verifyData() {
 
     console.log(`\n✅ Invoices: ${invoices?.length || 0} found`);
     invoices?.forEach(i => {
-      const vendor = (i.vendor as any)?.name || 'Unknown';
+      const vendor = (i.vendor as { name?: string } | null)?.name || 'Unknown';
       console.log(`   - ${i.invoice_number}: ₹${i.total_amount} (${i.status}) - ${vendor}`);
     });
 
