@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from "express";
+import type { Request, Response } from "express";
 import { WebhookService } from "../services/webhook.service.js";
 
 const webhookService = new WebhookService();
@@ -16,7 +16,6 @@ export class WebhookController {
   async handleInboundEmail(
     req: Request,
     res: Response,
-    next: NextFunction,
   ): Promise<void> {
     try {
       const { to, from, subject, text, html } = req.body;

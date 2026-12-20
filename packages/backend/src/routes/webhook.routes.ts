@@ -53,8 +53,8 @@ router.post(
     res.status(401).json({ error: "Unauthorized" });
   },
   upload.any(),
-  (req: Request, res: Response, next: NextFunction) =>
-    webhookController.handleInboundEmail(req, res, next),
+  (req: Request, res: Response) =>
+    webhookController.handleInboundEmail(req, res),
 );
 
 export default router;

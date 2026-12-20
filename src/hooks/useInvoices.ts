@@ -23,6 +23,8 @@ export function useInvoices(filters: InvoiceFilters = {}) {
       }
     }, 400);
     return () => clearTimeout(timer);
+    // debouncedSearch is deliberately left out: adding it would restart the timer after every commit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.search]);
 
   const fetchInvoices = useCallback(async () => {
