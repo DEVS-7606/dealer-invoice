@@ -9,6 +9,9 @@ validateEnv();
 
 const app = express();
 
+// Behind Vercel's proxy; without this every client shares one IP and rate limits hit everyone together
+if (process.env.VERCEL === "1") app.set("trust proxy", 1);
+
 app.use(helmet());
 
 const allowedOrigins = [
