@@ -15,9 +15,44 @@ export interface AuthResponse {
   refresh_token: string;
 }
 
+/** A business the person was invited into (their own is not listed) */
+export interface Business {
+  owner_id: string;
+  business_name: string;
+  role: "accountant";
+}
+
 export interface SessionResponse {
   user: User | null;
   authenticated: boolean;
+  businesses?: Business[];
+  active_business_id?: string;
+  role?: "owner" | "accountant";
+}
+
+export interface TeamMember {
+  user_id: string;
+  email: string;
+  username: string;
+  role: "accountant";
+  joined_at: string;
+}
+
+export interface TeamInvite {
+  id: string;
+  email: string;
+  expires_at: string;
+}
+
+export interface TeamOverview {
+  members: TeamMember[];
+  invites: TeamInvite[];
+}
+
+export interface InviteResult {
+  email: string;
+  link: string;
+  email_sent: boolean;
 }
 
 // ─── Vendor ──────────────────────────────────────────────────────
@@ -35,6 +70,16 @@ export interface Vendor {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface VendorLedgerEntry {
+  /** null = invoices with no vendor */
+  vendor_id: string | null;
+  owed: number;
+  overdue: number;
+  invoice_count: number;
+  overdue_count: number;
+  review_count: number;
 }
 
 export interface CreateVendorRequest {
@@ -179,4 +224,16 @@ export interface DashboardStats {
   unpaid_count: number;
   overdue_count: number;
   paid_count: number;
+}
+
+export interface AuditItem {
+  id: string;
+  action: string;
+  entity: "invoice" | "vendor" | "team";
+  entity_id: string | null;
+  label: string | null;
+  changes: Record<string, unknown>;
+  /** Email of the person, or "Email inbox" for invoices that arrived by email */
+  actor: string;
+  created_at: string;
 }

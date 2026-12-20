@@ -1,9 +1,13 @@
 import { apiClient } from '@/services/api-client';
-import type { Vendor, CreateVendorRequest, UpdateVendorRequest } from '@/types';
+import type { Vendor, VendorLedgerEntry, CreateVendorRequest, UpdateVendorRequest } from '@/types';
 
 export const vendorApi = {
   async getAll(): Promise<Vendor[]> {
     return apiClient.get<Vendor[]>('/vendors');
+  },
+
+  async getLedger(): Promise<VendorLedgerEntry[]> {
+    return apiClient.get<VendorLedgerEntry[]>('/vendors/ledger');
   },
 
   async getById(id: string): Promise<Vendor> {

@@ -1,8 +1,10 @@
 import type { Request, Response, NextFunction } from "express";
 import { AuthService } from "../services/auth.service.js";
+import { TeamService } from "../services/team.service.js";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 
 const authService = new AuthService();
+const teamService = new TeamService();
 
 export class AuthController {
   async login(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -37,8 +39,11 @@ export class AuthController {
   ): Promise<void> {
     try {
       const authReq = req as AuthenticatedRequest;
-      const result = await authService.getSession(authReq.accessToken);
-      res.json({ data: result });
+      const [result, businesses] = await Promise.all([
+        authService.getSession(authReq.accessToken),
+        teamService.getBusinesses(authReq.actorId),
+      ]);
+      res.json({ data: { ...result, businesses, active_business_id: authReq.userId, role: authReq.role } });
     } catch (error) {
       next(error);
     }

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   FileText,
   Building2,
+  History,
   Settings,
   ChevronDown,
   LogOut,
@@ -12,11 +13,19 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  clearPendingInvite,
+  getActiveBusinessId,
+  getPendingInvite,
+  setActiveBusinessId,
+} from "@/services/business";
+import { teamApi } from "@/services/team.api";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/invoices", icon: FileText, label: "Invoices" },
   { to: "/vendors", icon: Building2, label: "Vendors" },
+  { to: "/activity", icon: History, label: "Activity" },
   { to: "/settings", icon: Settings, label: "Settings" },
 ];
 
@@ -24,7 +33,35 @@ export function Layout() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, businesses, signOut } = useAuth();
+  const [inviteError, setInviteError] = useState<string | null>(null);
+
+  // An invite link opened while signed out is accepted once the person is in
+  useEffect(() => {
+    const token = getPendingInvite();
+    if (!token) return;
+    clearPendingInvite();
+    teamApi
+      .accept(token)
+      .then(({ owner_id }) => {
+        setActiveBusinessId(owner_id);
+        window.location.assign("/dashboard");
+      })
+      .catch((err) => setInviteError(err instanceof Error ? err.message : "Could not accept the invite"));
+  }, []);
+
+  // Another tab switched business: reload so this one's header and role match
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => e.key === "active_business" && window.location.reload();
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const activeBusinessId = getActiveBusinessId() ?? user?.id ?? "";
+  const switchBusiness = (id: string) => {
+    setActiveBusinessId(id === user?.id ? null : id);
+    window.location.assign("/dashboard");
+  };
 
   const handleLogout = async () => {
     try {
@@ -82,6 +119,24 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+
+        {/* Business switcher: only for people invited into another business */}
+        {user && businesses.length > 0 && (
+          <div className="px-3 pb-3">
+            <label htmlFor="business" className="block text-xs text-rail-fg-3 px-3 mb-1">Business</label>
+            <select
+              id="business"
+              value={activeBusinessId}
+              onChange={(e) => switchBusiness(e.target.value)}
+              className="w-full h-9 px-3 rounded-lg bg-rail-raised text-sm text-rail-fg border border-rail-line"
+            >
+              <option value={user.id}>{user.business_name || "My business"}</option>
+              {businesses.map((b) => (
+                <option key={b.owner_id} value={b.owner_id}>{b.business_name} (accountant)</option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* User section */}
         <div className="px-3 py-4 border-t border-rail-line">
@@ -144,6 +199,10 @@ export function Layout() {
           </button>
           <span className="text-base font-medium text-fg">Dealers Invoice</span>
         </header>
+
+        {inviteError && (
+          <div role="alert" className="bg-negative/10 text-negative text-sm px-6 py-2">{inviteError}</div>
+        )}
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto">

@@ -6,6 +6,7 @@ import {
 } from "express";
 import { InvoiceController } from "../controllers/invoice.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
+import { ownerOnly, ownerOrMarkPaid } from "../middleware/role.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   createInvoiceSchema,
@@ -32,17 +33,19 @@ router.get("/:id", (req: Request, res: Response, next: NextFunction) =>
 );
 router.post(
   "/",
+  ownerOnly,
   validate(createInvoiceSchema),
   (req: Request, res: Response, next: NextFunction) =>
     invoiceController.create(req, res, next),
 );
 router.patch(
   "/:id",
+  ownerOrMarkPaid,
   validate(updateInvoiceSchema),
   (req: Request, res: Response, next: NextFunction) =>
     invoiceController.update(req, res, next),
 );
-router.delete("/:id", (req: Request, res: Response, next: NextFunction) =>
+router.delete("/:id", ownerOnly, (req: Request, res: Response, next: NextFunction) =>
   invoiceController.remove(req, res, next),
 );
 

@@ -1,3 +1,4 @@
+import { isAccountant } from "@/services/business";
 import { AddInvoiceModal } from "@/features/invoices/components/AddInvoiceModal";
 import { useInvoices } from "@/hooks/useInvoices";
 import { useVendors } from "@/hooks/useVendors";
@@ -98,12 +99,14 @@ export default function InvoicesPage() {
       <PageHeader
         title="Invoices"
         action={
-          <Button
-            icon={<Plus size={16} />}
-            onClick={() => setShowAddModal(true)}
-          >
-            Add invoice
-          </Button>
+          isAccountant() ? undefined : (
+            <Button
+              icon={<Plus size={16} />}
+              onClick={() => setShowAddModal(true)}
+            >
+              Add invoice
+            </Button>
+          )
         }
       />
 

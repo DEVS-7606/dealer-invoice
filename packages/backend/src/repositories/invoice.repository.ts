@@ -128,13 +128,17 @@ export class InvoiceRepository {
   }
 
   async delete(invoiceId: string, userId: string) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("invoices")
       .delete()
       .eq("id", invoiceId)
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .select("invoice_number");
 
     if (error) throw new Error(error.message);
+
+    // Invoice number of the deleted row, or null when nothing matched
+    return data?.[0]?.invoice_number ?? null;
   }
 
   /** Other invoices of this user that look like the same bill (see InvoiceService.flagDuplicate) */
@@ -168,6 +172,19 @@ export class InvoiceRepository {
     if (error) throw new Error(error.message);
 
     return data?.length ?? 0;
+  }
+
+  /** Unpaid rows for the vendor ledger; the sums are done in the service */
+  async findOpenForLedger(userId: string) {
+    const { data, error } = await supabase
+      .from("invoices")
+      .select("vendor_id, total_amount, status, due_date")
+      .eq("user_id", userId)
+      .neq("status", "paid");
+
+    if (error) throw new Error(error.message);
+
+    return data || [];
   }
 
   /** Returns raw invoice rows needed for stats calculation — no business logic here */

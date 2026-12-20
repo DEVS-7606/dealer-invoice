@@ -1,3 +1,4 @@
+import { isAccountant } from "@/services/business";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Copy, Check, Plus, Building2 } from "lucide-react";
@@ -102,6 +103,7 @@ export default function DashboardPage() {
         title="Dashboard"
         subtitle={format(new Date(), "MMMM yyyy")}
         action={
+          isAccountant() ? undefined : (
           <div className="flex gap-2">
             <Link to="/vendors">
               <Button variant="secondary" icon={<Building2 size={16} strokeWidth={1.5} />}>
@@ -115,6 +117,7 @@ export default function DashboardPage() {
               Add invoice
             </Button>
           </div>
+          )
         }
       />
 

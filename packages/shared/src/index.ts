@@ -23,6 +23,7 @@ export type {
   Vendor,
   CreateVendorRequest,
   UpdateVendorRequest,
+  VendorLedgerEntry,
 } from './types/vendor';
 
 export type {
