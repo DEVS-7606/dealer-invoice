@@ -37,3 +37,13 @@ export interface UpdateVendorRequest {
   notes?: string;
   is_active?: boolean;
 }
+
+export interface VendorLedgerEntry {
+  /** null = invoices with no vendor */
+  vendor_id: string | null;
+  owed: number;
+  overdue: number;
+  invoice_count: number;
+  overdue_count: number;
+  review_count: number;
+}

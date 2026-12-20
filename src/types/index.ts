@@ -37,6 +37,16 @@ export interface Vendor {
   updated_at: string;
 }
 
+export interface VendorLedgerEntry {
+  /** null = invoices with no vendor */
+  vendor_id: string | null;
+  owed: number;
+  overdue: number;
+  invoice_count: number;
+  overdue_count: number;
+  review_count: number;
+}
+
 export interface CreateVendorRequest {
   name: string;
   gstin?: string;

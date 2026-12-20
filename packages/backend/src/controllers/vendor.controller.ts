@@ -15,6 +15,15 @@ export class VendorController {
     }
   }
 
+  async getLedger(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const authReq = req as AuthenticatedRequest;
+      res.json({ data: await vendorService.getLedger(authReq.userId) });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getById(
     req: Request,
     res: Response,

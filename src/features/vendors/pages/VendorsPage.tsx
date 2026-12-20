@@ -1,4 +1,5 @@
 import { VendorModal } from "@/features/vendors/components/VendorModal";
+import { useVendorLedger } from "@/hooks/useVendorLedger";
 import { useVendors } from "@/hooks/useVendors";
 import { vendorApi } from "@/services/vendor.api";
 import { Badge } from "@/shared/components/atoms/Badge";
@@ -16,6 +17,7 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import type { CreateVendorRequest, UpdateVendorRequest, Vendor } from "@/types";
+import { formatCurrency } from "@/utils/formatters";
 import {
   Building2,
   Edit,
@@ -35,6 +37,10 @@ export default function VendorsPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
   const { vendors, loading, refetch } = useVendors();
+  const ledger = useVendorLedger();
+  const owedByVendor = useMemo(() => new Map(ledger.map((e) => [e.vendor_id, e])), [ledger]);
+  const totalOwed = ledger.reduce((sum, e) => sum + e.owed, 0);
+  const totalOverdue = ledger.reduce((sum, e) => sum + e.overdue, 0);
 
   const filteredVendors = useMemo(() => {
     return vendors.filter((vendor) => {
@@ -112,7 +118,7 @@ export default function VendorsPage() {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <Card className="p-4">
           <div className="text-xs text-fg-3 mb-1">Total vendors</div>
           <div className="text-xl font-medium text-fg">
@@ -128,6 +134,13 @@ export default function VendorsPage() {
           <div className="text-xl font-medium text-fg-3">
             {vendors.length - activeCount}
           </div>
+        </Card>
+        <Card className="p-4">
+          <div className="text-xs text-fg-3 mb-1">Total owed</div>
+          <div className="text-xl font-medium text-fg">{formatCurrency(totalOwed)}</div>
+          {totalOverdue > 0 && (
+            <div className="text-xs text-st-overdue mt-1">{formatCurrency(totalOverdue)} overdue</div>
+          )}
         </Card>
       </div>
 
@@ -224,6 +237,22 @@ export default function VendorsPage() {
                   </div>
                 )}
               </div>
+
+              {owedByVendor.has(vendor.id) && (
+                <div className="pt-3 mb-3 border-t border-line flex items-baseline justify-between">
+                  <div>
+                    <div className="text-xs text-fg-3 mb-1">Owed</div>
+                    <div className="text-sm font-medium text-fg">
+                      {formatCurrency(owedByVendor.get(vendor.id)!.owed)}
+                    </div>
+                  </div>
+                  {owedByVendor.get(vendor.id)!.overdue > 0 && (
+                    <div className="text-xs text-st-overdue">
+                      {formatCurrency(owedByVendor.get(vendor.id)!.overdue)} overdue
+                    </div>
+                  )}
+                </div>
+              )}
 
               {vendor.gstin && (
                 <div className="pt-3 border-t border-line">

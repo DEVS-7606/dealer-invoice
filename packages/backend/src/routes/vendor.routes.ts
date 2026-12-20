@@ -20,6 +20,10 @@ router.use(authMiddleware);
 router.get("/", (req: Request, res: Response, next: NextFunction) =>
   vendorController.getAll(req, res, next),
 );
+// Before "/:id", or "ledger" would be read as a vendor id
+router.get("/ledger", (req: Request, res: Response, next: NextFunction) =>
+  vendorController.getLedger(req, res, next),
+);
 router.get("/:id", (req: Request, res: Response, next: NextFunction) =>
   vendorController.getById(req, res, next),
 );

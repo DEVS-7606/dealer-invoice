@@ -170,6 +170,19 @@ export class InvoiceRepository {
     return data?.length ?? 0;
   }
 
+  /** Unpaid rows for the vendor ledger; the sums are done in the service */
+  async findOpenForLedger(userId: string) {
+    const { data, error } = await supabase
+      .from("invoices")
+      .select("vendor_id, total_amount, status, due_date")
+      .eq("user_id", userId)
+      .neq("status", "paid");
+
+    if (error) throw new Error(error.message);
+
+    return data || [];
+  }
+
   /** Returns raw invoice rows needed for stats calculation — no business logic here */
   async findForStats(userId: string) {
     const { data, error } = await supabase
