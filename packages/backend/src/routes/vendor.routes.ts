@@ -6,6 +6,7 @@ import {
 } from "express";
 import { VendorController } from "../controllers/vendor.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
+import { ownerOnly } from "../middleware/role.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   createVendorSchema,
@@ -29,17 +30,19 @@ router.get("/:id", (req: Request, res: Response, next: NextFunction) =>
 );
 router.post(
   "/",
+  ownerOnly,
   validate(createVendorSchema),
   (req: Request, res: Response, next: NextFunction) =>
     vendorController.create(req, res, next),
 );
 router.patch(
   "/:id",
+  ownerOnly,
   validate(updateVendorSchema),
   (req: Request, res: Response, next: NextFunction) =>
     vendorController.update(req, res, next),
 );
-router.delete("/:id", (req: Request, res: Response, next: NextFunction) =>
+router.delete("/:id", ownerOnly, (req: Request, res: Response, next: NextFunction) =>
   vendorController.remove(req, res, next),
 );
 

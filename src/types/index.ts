@@ -15,9 +15,44 @@ export interface AuthResponse {
   refresh_token: string;
 }
 
+/** A business the person was invited into (their own is not listed) */
+export interface Business {
+  owner_id: string;
+  business_name: string;
+  role: "accountant";
+}
+
 export interface SessionResponse {
   user: User | null;
   authenticated: boolean;
+  businesses?: Business[];
+  active_business_id?: string;
+  role?: "owner" | "accountant";
+}
+
+export interface TeamMember {
+  user_id: string;
+  email: string;
+  username: string;
+  role: "accountant";
+  joined_at: string;
+}
+
+export interface TeamInvite {
+  id: string;
+  email: string;
+  expires_at: string;
+}
+
+export interface TeamOverview {
+  members: TeamMember[];
+  invites: TeamInvite[];
+}
+
+export interface InviteResult {
+  email: string;
+  link: string;
+  email_sent: boolean;
 }
 
 // ─── Vendor ──────────────────────────────────────────────────────

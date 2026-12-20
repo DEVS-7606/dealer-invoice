@@ -5,6 +5,7 @@ import LoginPage from "@/features/auth/pages/LoginPage";
 import SignupPage from "@/features/auth/pages/SignupPage";
 import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/features/auth/pages/ResetPasswordPage";
+import AcceptInvitePage from "@/features/auth/pages/AcceptInvitePage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import InvoicesPage from "@/features/invoices/pages/InvoicesPage";
 import InvoiceDetailPage from "@/features/invoices/pages/InvoiceDetailPage";
@@ -65,6 +66,11 @@ export const router = createBrowserRouter([
     // No guard: the link works whether or not someone is signed in on this browser
     path: "/reset-password",
     element: <ResetPasswordPage />,
+  },
+  {
+    // No guard: signed-out visitors are asked to sign in, then the invite is accepted
+    path: "/accept-invite",
+    element: <AcceptInvitePage />,
   },
   {
     // Public; signed-in visitors go straight to the dashboard

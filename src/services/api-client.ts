@@ -1,3 +1,5 @@
+import { getActiveBusinessId, setActiveBusinessId } from "@/services/business";
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3002/api";
 
@@ -53,6 +55,7 @@ class ApiClient {
   }
 
   clearToken(): void {
+    setActiveBusinessId(null);
     for (const storage of [localStorage, sessionStorage]) {
       storage.removeItem(TOKEN);
       storage.removeItem(REFRESH);
@@ -101,6 +104,8 @@ class ApiClient {
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
+    const business = getActiveBusinessId();
+    if (business) headers["X-Business-Id"] = business;
 
     const response = await fetch(`${this.baseUrl}${endpoint}`, {
       ...options,
@@ -120,6 +125,11 @@ class ApiClient {
       const errorBody = await response
         .json()
         .catch(() => ({ message: response.statusText }));
+      if (errorBody.error === "BUSINESS_ACCESS_REVOKED") {
+        // The owner removed this person: fall back to their own business
+        setActiveBusinessId(null);
+        window.location.assign("/dashboard");
+      }
       throw new ApiError(
         response.status,
         errorBody.message || `Request failed with status ${response.status}`,

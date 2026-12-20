@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { authApi } from "@/services/auth.api";
 import { apiClient } from "@/services/api-client";
-import type { User } from "@/types";
+import type { Business, User } from "@/types";
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
 
   const checkSession = useCallback(async () => {
@@ -16,6 +17,7 @@ export function useAuth() {
 
       const session = await authApi.getSession();
       setUser(session.user);
+      setBusinesses(session.businesses ?? []);
     } catch {
       setUser(null);
     } finally {
@@ -55,6 +57,7 @@ export function useAuth() {
 
   return {
     user,
+    businesses,
     loading,
     signIn,
     signUp,

@@ -1,6 +1,7 @@
 import { VendorModal } from "@/features/vendors/components/VendorModal";
 import { useVendorLedger } from "@/hooks/useVendorLedger";
 import { useVendors } from "@/hooks/useVendors";
+import { isAccountant } from "@/services/business";
 import { vendorApi } from "@/services/vendor.api";
 import { Badge } from "@/shared/components/atoms/Badge";
 import { Button } from "@/shared/components/atoms/Button";
@@ -106,15 +107,17 @@ export default function VendorsPage() {
       <PageHeader
         title="Vendors"
         action={
-          <Button
-            icon={<Plus size={16} />}
-            onClick={() => {
-              setSelectedVendor(null);
-              setShowAddModal(true);
-            }}
-          >
-            Add vendor
-          </Button>
+          isAccountant() ? undefined : (
+            <Button
+              icon={<Plus size={16} />}
+              onClick={() => {
+                setSelectedVendor(null);
+                setShowAddModal(true);
+              }}
+            >
+              Add vendor
+            </Button>
+          )
         }
       />
 
@@ -199,7 +202,7 @@ export default function VendorsPage() {
                     {vendor.is_active ? "Active" : "Inactive"}
                   </Badge>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className={`flex items-center gap-1 shrink-0 ${isAccountant() ? "hidden" : ""}`}>
                   <button
                     onClick={() => handleEdit(vendor)}
                     aria-label={`Edit ${vendor.name}`}

@@ -1,3 +1,4 @@
+import { isAccountant } from "@/services/business";
 import { AddInvoiceModal } from "@/features/invoices/components/AddInvoiceModal";
 import { useInvoiceDetail } from "@/hooks/useInvoiceDetail";
 import { invoiceApi } from "@/services/invoice.api";
@@ -149,6 +150,8 @@ export default function InvoiceDetailPage() {
                 </Button>
               </a>
             )}
+            {!isAccountant() && (
+            <>
             <Button
               variant="secondary"
               icon={<Edit size={16} />}
@@ -163,6 +166,8 @@ export default function InvoiceDetailPage() {
             >
               Delete
             </Button>
+            </>
+            )}
           </div>
         </div>
       </div>
@@ -472,9 +477,11 @@ export default function InvoiceDetailPage() {
                   </Link>
                   .
                 </p>
-                <Button variant="secondary" size="sm" onClick={handleNotDuplicate}>
-                  Not a duplicate
-                </Button>
+                {!isAccountant() && (
+                  <Button variant="secondary" size="sm" onClick={handleNotDuplicate}>
+                    Not a duplicate
+                  </Button>
+                )}
               </div>
             )}
         </div>

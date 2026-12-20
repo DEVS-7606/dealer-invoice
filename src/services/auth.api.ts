@@ -1,4 +1,5 @@
 import { apiClient } from '@/services/api-client';
+import { setRole } from '@/services/business';
 import type { User, AuthResponse, SessionResponse } from '@/types';
 
 export const authApi = {
@@ -26,7 +27,9 @@ export const authApi = {
   },
 
   async getSession(): Promise<SessionResponse> {
-    return apiClient.get<SessionResponse>('/auth/session');
+    const session = await apiClient.get<SessionResponse>('/auth/session');
+    setRole(session.role);
+    return session;
   },
 
   async updateProfile(

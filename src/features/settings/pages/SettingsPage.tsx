@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { User, Building2, Mail, Save, Copy, Check } from "lucide-react";
+import { User, Building2, Mail, Save, Copy, Check, Users } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { TeamSettings } from "@/features/settings/components/TeamSettings";
 import { authApi } from "@/services/auth.api";
+import { isAccountant } from "@/services/business";
 import { Button } from "@/shared/components/atoms/Button";
 import { Input } from "@/shared/components/atoms/Input";
 import { Spinner } from "@/shared/components/atoms/Spinner";
 import { PageHeader } from "@/shared/components/molecules/PageHeader";
 import type { User as UserType } from "@/types";
 
-type TabType = "profile" | "business" | "email";
+type TabType = "profile" | "business" | "email" | "team";
 type FormStatus = { type: "success" | "error"; text: string } | null;
 
 const TIMEZONES = Intl.supportedValuesOf("timeZone");
@@ -25,6 +27,7 @@ export default function SettingsPage() {
     { id: "profile" as TabType, label: "Profile", icon: User },
     { id: "business" as TabType, label: "Business", icon: Building2 },
     { id: "email" as TabType, label: "Email setup", icon: Mail },
+    ...(isAccountant() ? [] : [{ id: "team" as TabType, label: "Team", icon: Users }]),
   ];
 
   return (
@@ -73,6 +76,7 @@ export default function SettingsPage() {
               )}
               {activeTab === "business" && <BusinessSettings user={user} />}
               {activeTab === "email" && <EmailSettings user={user} />}
+              {activeTab === "team" && <TeamSettings />}
             </>
           )}
         </div>
