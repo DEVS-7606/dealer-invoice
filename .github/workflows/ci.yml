@@ -15,4 +15,5 @@ jobs:
       - run: npm run typecheck:all
       - run: npm run lint
       - run: npm test --workspace=@invoice-management/backend
+      - run: npm test
       - run: npm run build
