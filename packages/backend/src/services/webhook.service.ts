@@ -7,6 +7,7 @@ import {
   type ExtractedFields,
 } from "./extraction.service.js";
 import { extractWithGemini } from "./gemini.service.js";
+import { writeAudit } from "./audit.service.js";
 import { InvoiceService } from "./invoice.service.js";
 
 const invoiceService = new InvoiceService();
@@ -153,6 +154,15 @@ export class WebhookService {
         const invoice = await invoiceService.flagDuplicate(created);
         invoiceIds.push(invoice.id);
         console.log("[Webhook] Invoice created:", invoice.id);
+        await writeAudit({
+          owner_id: userId,
+          actor_id: null,
+          action: "invoice.created",
+          entity: "invoice",
+          entity_id: invoice.id,
+          label: invoice.invoice_number,
+          changes: { source: "email", status: invoice.status },
+        });
 
         // Confirmation email (never fails the webhook)
         await this.sendConfirmation(userId, invoice).catch((err: Error) =>

@@ -25,9 +25,14 @@ export default function SettingsPage() {
 
   const tabs = [
     { id: "profile" as TabType, label: "Profile", icon: User },
-    { id: "business" as TabType, label: "Business", icon: Building2 },
-    { id: "email" as TabType, label: "Email setup", icon: Mail },
-    ...(isAccountant() ? [] : [{ id: "team" as TabType, label: "Team", icon: Users }]),
+    // These belong to the person's own business, so they'd mislead inside someone else's
+    ...(isAccountant()
+      ? []
+      : [
+          { id: "business" as TabType, label: "Business", icon: Building2 },
+          { id: "email" as TabType, label: "Email setup", icon: Mail },
+          { id: "team" as TabType, label: "Team", icon: Users },
+        ]),
   ];
 
   return (

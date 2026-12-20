@@ -225,3 +225,15 @@ export interface DashboardStats {
   overdue_count: number;
   paid_count: number;
 }
+
+export interface AuditItem {
+  id: string;
+  action: string;
+  entity: "invoice" | "vendor" | "team";
+  entity_id: string | null;
+  label: string | null;
+  changes: Record<string, unknown>;
+  /** Email of the person, or "Email inbox" for invoices that arrived by email */
+  actor: string;
+  created_at: string;
+}

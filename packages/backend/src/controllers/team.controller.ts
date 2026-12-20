@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { AuthRepository } from "../repositories/auth.repository.js";
+import { auditRequest } from "../services/audit.service.js";
 import { TeamService } from "../services/team.service.js";
 
 const teamService = new TeamService();
@@ -18,7 +19,9 @@ export class TeamController {
 
   async invite(req: Request, res: Response, next: NextFunction) {
     try {
-      res.status(201).json({ data: await teamService.invite((req as AuthenticatedRequest).userId, req.body.email) });
+      const invite = await teamService.invite((req as AuthenticatedRequest).userId, req.body.email);
+      await auditRequest(req, "team.invited", "team", null, invite.email);
+      res.status(201).json({ data: invite });
     } catch (e) {
       next(e);
     }
@@ -27,6 +30,7 @@ export class TeamController {
   async revokeInvite(req: Request, res: Response, next: NextFunction) {
     try {
       await teamService.revokeInvite((req as AuthenticatedRequest).userId, String(req.params.id));
+      await auditRequest(req, "team.invite_cancelled", "team", String(req.params.id), null);
       res.json({ data: { ok: true } });
     } catch (e) {
       next(e);
@@ -36,6 +40,7 @@ export class TeamController {
   async removeMember(req: Request, res: Response, next: NextFunction) {
     try {
       await teamService.removeMember((req as AuthenticatedRequest).userId, String(req.params.userId));
+      await auditRequest(req, "team.member_removed", "team", String(req.params.userId), null);
       res.json({ data: { ok: true } });
     } catch (e) {
       next(e);

@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   FileText,
   Building2,
+  History,
   Settings,
   ChevronDown,
   LogOut,
@@ -24,6 +25,7 @@ const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/invoices", icon: FileText, label: "Invoices" },
   { to: "/vendors", icon: Building2, label: "Vendors" },
+  { to: "/activity", icon: History, label: "Activity" },
   { to: "/settings", icon: Settings, label: "Settings" },
 ];
 
@@ -46,6 +48,13 @@ export function Layout() {
         window.location.assign("/dashboard");
       })
       .catch((err) => setInviteError(err instanceof Error ? err.message : "Could not accept the invite"));
+  }, []);
+
+  // Another tab switched business: reload so this one's header and role match
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => e.key === "active_business" && window.location.reload();
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const activeBusinessId = getActiveBusinessId() ?? user?.id ?? "";

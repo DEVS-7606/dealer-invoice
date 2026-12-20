@@ -128,13 +128,17 @@ export class InvoiceRepository {
   }
 
   async delete(invoiceId: string, userId: string) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("invoices")
       .delete()
       .eq("id", invoiceId)
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .select("invoice_number");
 
     if (error) throw new Error(error.message);
+
+    // Invoice number of the deleted row, or null when nothing matched
+    return data?.[0]?.invoice_number ?? null;
   }
 
   /** Other invoices of this user that look like the same bill (see InvoiceService.flagDuplicate) */

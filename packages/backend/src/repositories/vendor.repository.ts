@@ -70,14 +70,18 @@ export class VendorRepository {
   }
 
   async delete(vendorId: string, userId: string) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('vendors')
       .delete()
       .eq('id', vendorId)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .select('name');
 
     if (error) {
       throw new Error(error.message);
     }
+
+    // Name of the deleted row, or null when nothing matched
+    return data?.[0]?.name ?? null;
   }
 }

@@ -3,6 +3,7 @@ import { env } from "../config/env.js";
 import { AppError, ValidationError } from "../errors/AppError.js";
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { TeamRepository } from "../repositories/team.repository.js";
+import { writeAudit } from "./audit.service.js";
 import { sendEmail } from "./email.service.js";
 
 const teamRepository = new TeamRepository();
@@ -95,8 +96,10 @@ export class TeamService {
     }
     if (invite.owner_id === actorId) throw new ValidationError("You can't join your own business");
 
+    // Redeem first so racing requests can't both use one link; only the winner adds the member
+    if (!(await teamRepository.markAccepted(invite.id))) throw invalid;
     await teamRepository.addMember(invite.owner_id, actorId);
-    await teamRepository.markAccepted(invite.id);
+    await writeAudit({ owner_id: invite.owner_id, actor_id: actorId, action: "team.member_joined", entity: "team", entity_id: actorId, label: actorEmail.trim().toLowerCase() });
     return { owner_id: invite.owner_id };
   }
 }

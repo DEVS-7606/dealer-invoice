@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { InvoiceService } from "../services/invoice.service.js";
+import { auditRequest, summarizeChanges } from "../services/audit.service.js";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import type { InvoiceFilters } from "@invoice-management/shared";
 
@@ -44,6 +45,7 @@ export class InvoiceController {
         authReq.userId,
         req.body,
       );
+      await auditRequest(req, "invoice.created", "invoice", invoice.id, invoice.invoice_number, { total_amount: invoice.total_amount });
       res.status(201).json({ data: invoice });
     } catch (error) {
       next(error);
@@ -58,6 +60,8 @@ export class InvoiceController {
         authReq.userId,
         req.body,
       );
+      const action = req.body.status === "paid" ? "invoice.marked_paid" : "invoice.updated";
+      await auditRequest(req, action, "invoice", invoice.id, invoice.invoice_number, summarizeChanges(req.body));
       res.json({ data: invoice });
     } catch (error) {
       next(error);
@@ -67,7 +71,8 @@ export class InvoiceController {
   async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const authReq = req as AuthenticatedRequest;
-      await invoiceService.deleteInvoice(String(req.params.id), authReq.userId);
+      const label = await invoiceService.deleteInvoice(String(req.params.id), authReq.userId);
+      if (label !== null) await auditRequest(req, "invoice.deleted", "invoice", String(req.params.id), label);
       res.json({ data: { message: "Invoice deleted successfully" } });
     } catch (error) {
       next(error);

@@ -95,7 +95,7 @@ export class TeamRepository {
     return data;
   }
 
-  /** True only for the call that flips it, so a link can't be redeemed twice by racing requests */
+  /** True only for the call that flips it */
   async markAccepted(inviteId: string): Promise<boolean> {
     const { data, error } = await supabase
       .from("team_invites")

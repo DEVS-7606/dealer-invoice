@@ -6,6 +6,7 @@ import SignupPage from "@/features/auth/pages/SignupPage";
 import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/features/auth/pages/ResetPasswordPage";
 import AcceptInvitePage from "@/features/auth/pages/AcceptInvitePage";
+import ActivityPage from "@/features/activity/pages/ActivityPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import InvoicesPage from "@/features/invoices/pages/InvoicesPage";
 import InvoiceDetailPage from "@/features/invoices/pages/InvoiceDetailPage";
@@ -97,6 +98,10 @@ export const router = createBrowserRouter([
       {
         path: "vendors",
         element: <VendorsPage />,
+      },
+      {
+        path: "activity",
+        element: <ActivityPage />,
       },
       {
         path: "settings",
