@@ -53,3 +53,8 @@ coverage
 .kiro
 .vscode
 mcp.json
+
+# local agent tooling
+.agents/
+.claude/
+skills-lock.json
